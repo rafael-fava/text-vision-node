@@ -1,8 +1,9 @@
 import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Upload, FileText, X } from 'lucide-react';
+import { Upload, FileText, X, FileSpreadsheet } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { fileService } from '@/services/fileService';
 
 interface FileUploadProps {
   onFileSelect: (file: File) => void;
@@ -28,18 +29,18 @@ export const FileUpload = ({ onFileSelect, selectedFile, onClearFile, isProcessi
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragOver(false);
-    
+
     const files = Array.from(e.dataTransfer.files);
-    const pdfFile = files.find(file => file.type === 'application/pdf');
-    
-    if (pdfFile) {
-      onFileSelect(pdfFile);
+    const supportedFile = files.find(file => fileService.isSupportedFile(file));
+
+    if (supportedFile) {
+      onFileSelect(supportedFile);
     }
   };
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (files && files[0] && files[0].type === 'application/pdf') {
+    if (files && files[0] && fileService.isSupportedFile(files[0])) {
       onFileSelect(files[0]);
     }
   };
@@ -53,16 +54,30 @@ export const FileUpload = ({ onFileSelect, selectedFile, onClearFile, isProcessi
   };
 
   if (selectedFile) {
+    const fileInfo = fileService.detectFileType(selectedFile);
+    const fileIcon = fileService.getFileIcon(fileInfo.category);
+
+    const getIconComponent = () => {
+      switch (fileInfo.category) {
+        case 'document': return <FileText className="h-5 w-5 text-success" />;
+        case 'spreadsheet': return <FileSpreadsheet className="h-5 w-5 text-success" />;
+        case 'pdf': return <FileText className="h-5 w-5 text-success" />;
+        default: return <FileText className="h-5 w-5 text-success" />;
+      }
+    };
+
     return (
       <Card className="p-6 bg-gradient-card border shadow-card">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-success/10">
-              <FileText className="h-5 w-5 text-success" />
+              {getIconComponent()}
             </div>
             <div>
               <p className="font-medium text-card-foreground">{selectedFile.name}</p>
-              <p className="text-sm text-muted-foreground">{formatFileSize(selectedFile.size)}</p>
+              <p className="text-sm text-muted-foreground">
+                {formatFileSize(selectedFile.size)} • {fileInfo.extension.toUpperCase()}
+              </p>
             </div>
           </div>
           <Button
@@ -99,16 +114,16 @@ export const FileUpload = ({ onFileSelect, selectedFile, onClearFile, isProcessi
         </div>
         <div className="space-y-2">
           <p className="text-lg font-medium text-foreground">
-            {isDragOver ? 'Solte o PDF aqui!' : 'Clique ou arraste um PDF'}
+            {isDragOver ? 'Solte o arquivo aqui!' : 'Clique ou arraste um arquivo'}
           </p>
           <p className="text-sm text-muted-foreground">
-            Suporta apenas arquivos PDF
+            Suporta PDFs, documentos Word e planilhas Excel
           </p>
         </div>
         <input
           ref={fileInputRef}
           type="file"
-          accept=".pdf,application/pdf"
+          accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.rtf,.odt,.ods,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           onChange={handleFileInput}
           className="hidden"
         />

@@ -7,6 +7,7 @@ import { ChatInput } from '@/components/ChatInput';
 import { ChatMessage } from '@/components/ChatMessage';
 import { PDFService } from '@/services/pdfService';
 import { llamaService } from '@/services/llamaService';
+import { fileService } from '@/services/fileService';
 import { useToast } from '@/hooks/use-toast';
 import { Sparkles, Settings } from 'lucide-react';
 
@@ -62,27 +63,39 @@ const Index = () => {
     setIsLoading(true);
 
     try {
-      // Se há arquivo anexado, extrair contexto e definir no serviço
+      // Se há arquivo anexado, processar e definir contexto
       if (uploadedFile) {
-        if (uploadedFile.type === 'application/pdf') {
+        // Verificar se o arquivo é suportado
+        if (!fileService.isSupportedFile(uploadedFile)) {
+          toast({
+            variant: "destructive",
+            title: "Arquivo não suportado",
+            description: "Este tipo de arquivo não é suportado. Use PDFs, imagens, documentos Word ou planilhas Excel.",
+          });
+          return;
+        }
+
+        const fileInfo = fileService.detectFileType(uploadedFile);
+
+        // Para PDFs, tentar extrair texto
+        if (fileInfo.category === 'pdf') {
           try {
             const extractedText = await pdfService.extractText(uploadedFile);
             const formattedText = pdfService.formatText(extractedText);
 
-            // Definir o contexto do documento no serviço
-            llamaService.setDocumentContext(formattedText);
+            // Combinar contexto do arquivo com texto extraído
+            const fileContext = fileService.generateFileContext(uploadedFile);
+            const fullContext = `${fileContext}\n\n**TEXTO EXTRAÍDO:**\n${formattedText}`;
+
+            llamaService.setDocumentContext(fullContext);
           } catch (pdfError) {
-            const errorContext = `[ERRO AO PROCESSAR PDF: ${uploadedFile.name}]`;
+            const fileContext = fileService.generateFileContext(uploadedFile);
+            const errorContext = `${fileContext}\n\n**ERRO:** Não foi possível extrair texto do PDF.`;
             llamaService.setDocumentContext(errorContext);
           }
-        } else if (uploadedFile.type.startsWith('image/')) {
-          // Para imagens, adicionar informações básicas
-          const imageContext = `[IMAGEM ANEXADA: ${uploadedFile.name}, tipo: ${uploadedFile.type}, tamanho: ${(uploadedFile.size / 1024).toFixed(1)}KB]
-          
-Nota: Para análise completa de imagens, seria necessário OCR ou modelo de visão computacional.`;
-          llamaService.setDocumentContext(imageContext);
         } else {
-          const fileContext = `[ARQUIVO ANEXADO: ${uploadedFile.name}, tipo: ${uploadedFile.type}, tamanho: ${(uploadedFile.size / 1024).toFixed(1)}KB]`;
+          // Para outros tipos de arquivo, usar contexto gerado
+          const fileContext = fileService.generateFileContext(uploadedFile);
           llamaService.setDocumentContext(fileContext);
         }
       }
@@ -189,7 +202,7 @@ Nota: Para análise completa de imagens, seria necessário OCR ou modelo de vis�
 
                 </div>
                 <p className="text-lg text-muted-foreground mb-8">
-                  Olá! Sou seu assistente de IA especializado em questões jurídicas. Envie PDFs, imagens ou documentos e eu analisarei o conteúdo para lhe orientar com precisão.
+                  Olá! Sou seu assistente de IA especializado em questões jurídicas. Envie PDFs, documentos Word, planilhas Excel ou outros arquivos de texto e eu analisarei o conteúdo para lhe orientar com precisão.
                 </p>
 
                 {!llamaConnected && (

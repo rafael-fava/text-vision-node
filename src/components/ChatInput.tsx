@@ -2,11 +2,11 @@ import React, { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
-import { 
-  Plus, 
-  Send, 
-  FileText, 
-  Image as ImageIcon, 
+import {
+  Plus,
+  Send,
+  FileText,
+  Image as ImageIcon,
   Paperclip,
   Mic,
   X
@@ -23,11 +23,11 @@ interface ChatInputProps {
   onRemoveFile?: () => void;
 }
 
-export const ChatInput = ({ 
-  value, 
-  onChange, 
-  onSend, 
-  onFileUpload, 
+export const ChatInput = ({
+  value,
+  onChange,
+  onSend,
+  onFileUpload,
   isLoading = false,
   uploadedFile,
   onRemoveFile
@@ -79,7 +79,7 @@ export const ChatInput = ({
         className="hidden"
         onChange={handleFileChange}
       />
-      
+
       <Card className="mx-auto max-w-4xl bg-card border-input shadow-card">
         {uploadedFile && (
           <div className="p-3 border-b border-input">
@@ -97,7 +97,7 @@ export const ChatInput = ({
             </div>
           </div>
         )}
-        
+
         <div className="flex gap-2 p-4">
           <div className="relative">
             <Button
@@ -124,7 +124,7 @@ export const ChatInput = ({
                     <FileText className="h-4 w-4 text-red-500" />
                     Anexar PDF
                   </Button>
-                  <Button
+                  {/* <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => handleFileSelect('image/*')}
@@ -132,15 +132,15 @@ export const ChatInput = ({
                   >
                     <ImageIcon className="h-4 w-4 text-green-500" />
                     Anexar Imagem
-                  </Button>
+                  </Button> */}
                   <Button
                     variant="ghost"
                     size="sm"
-                     onClick={() => handleFileSelect('*/*')}
-                     className="w-full justify-start gap-2"
-                   >
-                     <Paperclip className="h-4 w-4 text-blue-500" />
-                     Outros Arquivos
+                    onClick={() => handleFileSelect('*/*')}
+                    className="w-full justify-start gap-2"
+                  >
+                    <Paperclip className="h-4 w-4 text-blue-500" />
+                    Outros Arquivos
                   </Button>
                 </div>
               </Card>
@@ -172,7 +172,7 @@ export const ChatInput = ({
             >
               <Mic className="h-5 w-5" />
             </Button>
-            
+
             <Button
               onClick={onSend}
               disabled={!value.trim() || isLoading}
