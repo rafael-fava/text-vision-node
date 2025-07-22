@@ -1,20 +1,46 @@
-// Serviço para extrair texto de PDFs usando pdf-parse
-import pdfParse from 'pdf-parse';
+// Serviço para extrair texto de PDFs usando pdfjs-dist (compatível com navegador)
+import * as pdfjsLib from 'pdfjs-dist';
+
+// Configurar o worker do PDF.js
+pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
 
 export class PDFService {
   async extractText(file: File): Promise<string> {
     try {
+      console.log('Iniciando extração de texto do PDF...');
+      
       // Converter File para ArrayBuffer
       const arrayBuffer = await file.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
+      console.log('ArrayBuffer criado, tamanho:', arrayBuffer.byteLength);
       
-      // Extrair texto usando pdf-parse
-      const data = await pdfParse(buffer);
+      // Carregar o documento PDF
+      const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+      const pdfDocument = await loadingTask.promise;
+      console.log('PDF carregado, número de páginas:', pdfDocument.numPages);
       
-      return data.text;
+      let fullText = '';
+      
+      // Extrair texto de cada página
+      for (let pageNumber = 1; pageNumber <= pdfDocument.numPages; pageNumber++) {
+        console.log(`Processando página ${pageNumber}/${pdfDocument.numPages}`);
+        
+        const page = await pdfDocument.getPage(pageNumber);
+        const textContent = await page.getTextContent();
+        
+        // Combinar todos os itens de texto da página
+        const pageText = textContent.items
+          .map((item: any) => item.str)
+          .join(' ');
+        
+        fullText += pageText + '\n\n';
+      }
+      
+      console.log('Extração concluída, texto total:', fullText.length, 'caracteres');
+      return fullText.trim();
+      
     } catch (error) {
-      console.error('Erro ao extrair texto do PDF:', error);
-      throw new Error('Não foi possível extrair o texto do PDF. Verifique se o arquivo é válido.');
+      console.error('Erro detalhado ao extrair texto do PDF:', error);
+      throw new Error(`Não foi possível extrair o texto do PDF: ${error instanceof Error ? error.message : 'Erro desconhecido'}`);
     }
   }
 
