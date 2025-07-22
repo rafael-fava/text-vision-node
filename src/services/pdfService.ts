@@ -8,14 +8,14 @@ export class PDFService {
     console.log('Iniciando extração de PDF com estratégias múltiplas...');
     
     try {
-      // Estratégia 1: Usar FileReader com análise manual
-      const text = await this.extractTextManually(file);
+      // Estratégia 1: Usar react-pdf
+      const text = await this.extractWithReactPDF(file);
       if (text && text.length > 10) {
-        console.log('Extração manual bem-sucedida');
+        console.log('Extração com react-pdf bem-sucedida');
         return text;
       }
     } catch (error) {
-      console.log('Estratégia manual falhou:', error);
+      console.log('Estratégia react-pdf falhou:', error);
     }
 
     try {
@@ -34,52 +34,58 @@ export class PDFService {
     return this.generateMockExtraction(file);
   }
 
-  // Estratégia 1: Análise manual básica do PDF
-  private async extractTextManually(file: File): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
+  // Estratégia 1: Usar react-pdf para extrair texto
+  private async extractWithReactPDF(file: File): Promise<string> {
+    try {
+      // Import dinâmico do react-pdf
+      const { pdfjs } = await import('react-pdf');
+      const { getDocument, GlobalWorkerOptions } = pdfjs;
       
-      reader.onload = async (e) => {
+      // Desabilitar worker completamente
+      GlobalWorkerOptions.workerSrc = '';
+      
+      const arrayBuffer = await file.arrayBuffer();
+      
+      const loadingTask = getDocument({
+        data: arrayBuffer,
+        useWorkerFetch: false,
+        isEvalSupported: false,
+        useSystemFonts: true
+      });
+      
+      const pdfDocument = await loadingTask.promise;
+      let fullText = '';
+      
+      console.log('PDF carregado, número de páginas:', pdfDocument.numPages);
+      
+      // Processar até 10 páginas para não sobrecarregar
+      const maxPages = Math.min(pdfDocument.numPages, 10);
+      
+      for (let pageNumber = 1; pageNumber <= maxPages; pageNumber++) {
         try {
-          const arrayBuffer = e.target?.result as ArrayBuffer;
-          const uint8Array = new Uint8Array(arrayBuffer);
+          const page = await pdfDocument.getPage(pageNumber);
+          const textContent = await page.getTextContent();
           
-          // Converter para string e procurar por texto
-          const pdfString = Array.from(uint8Array)
-            .map(byte => String.fromCharCode(byte))
-            .join('');
-          
-          console.log('PDF carregado como string, tamanho:', pdfString.length);
-          
-          // Extrair texto usando regex para padrões PDF
-          const textMatches = pdfString.match(/\((.*?)\)/g) || [];
-          const extractedTexts = textMatches
-            .map(match => match.slice(1, -1))
-            .filter(text => text.length > 2 && /[a-zA-Z0-9]/.test(text))
+          const pageText = textContent.items
+            .map((item: any) => item.str || '')
+            .filter(str => str.trim().length > 0)
             .join(' ');
-
-          // Também tentar extrair texto entre streams
-          const streamMatches = pdfString.match(/stream\s*(.*?)\s*endstream/gs) || [];
-          const streamTexts = streamMatches
-            .map(match => match.replace(/stream|endstream/g, '').trim())
-            .filter(text => text.length > 5)
-            .join(' ');
-
-          const combinedText = (extractedTexts + ' ' + streamTexts).trim();
           
-          if (combinedText.length > 10) {
-            resolve(this.formatText(combinedText));
-          } else {
-            reject(new Error('Texto insuficiente extraído manualmente'));
+          if (pageText.trim()) {
+            fullText += pageText + '\n\n';
           }
-        } catch (error) {
-          reject(error);
+          
+          console.log(`Página ${pageNumber} processada, texto extraído:`, pageText.length, 'caracteres');
+        } catch (pageError) {
+          console.log(`Erro na página ${pageNumber}:`, pageError);
         }
-      };
+      }
       
-      reader.onerror = () => reject(new Error('Erro ao ler arquivo'));
-      reader.readAsArrayBuffer(file);
-    });
+      return fullText.trim();
+    } catch (error) {
+      console.error('Erro com react-pdf:', error);
+      throw error;
+    }
   }
 
   // Estratégia 2: PDF.js simplificado
