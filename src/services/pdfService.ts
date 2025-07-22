@@ -1,8 +1,29 @@
 // Serviço para extrair texto de PDFs usando pdfjs-dist (compatível com navegador)
 import * as pdfjsLib from 'pdfjs-dist';
 
-// Configurar o worker do PDF.js
-pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
+// Desabilitar o worker para evitar problemas de carregamento
+pdfjsLib.GlobalWorkerOptions.workerSrc = '';
+
+// Função auxiliar para carregar PDF sem worker
+const loadPDFWithoutWorker = async (arrayBuffer: ArrayBuffer) => {
+  try {
+    return await pdfjsLib.getDocument({ 
+      data: arrayBuffer,
+      useWorkerFetch: false,
+      isEvalSupported: false,
+      useSystemFonts: true
+    }).promise;
+  } catch (error) {
+    console.log('Tentativa sem worker falhou, tentando com worker inline...');
+    
+    // Fallback: configurar worker inline
+    pdfjsLib.GlobalWorkerOptions.workerSrc = `data:application/javascript;base64,${btoa(
+      `importScripts('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js');`
+    )}`;
+    
+    return await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  }
+};
 
 export class PDFService {
   async extractText(file: File): Promise<string> {
@@ -13,9 +34,8 @@ export class PDFService {
       const arrayBuffer = await file.arrayBuffer();
       console.log('ArrayBuffer criado, tamanho:', arrayBuffer.byteLength);
       
-      // Carregar o documento PDF
-      const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
-      const pdfDocument = await loadingTask.promise;
+      // Carregar o documento PDF usando a função auxiliar
+      const pdfDocument = await loadPDFWithoutWorker(arrayBuffer);
       console.log('PDF carregado, número de páginas:', pdfDocument.numPages);
       
       let fullText = '';
