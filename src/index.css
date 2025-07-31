@@ -8,27 +8,29 @@ Cores modernas com gradientes elegantes. All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 0 0% 98%;
-    --foreground: 220 9% 9%;
+    /* Cores inspiradas no Cimatec com fundo azul suave */
+    --background: 210 40% 95%;
+    --foreground: 210 20% 15%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 9% 9%;
+    --card-foreground: 210 20% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 9% 9%;
+    --popover-foreground: 210 20% 15%;
 
-    --primary: 262 83% 58%;
+    /* Primary usando o azul do Cimatec */
+    --primary: 210 90% 40%;
     --primary-foreground: 0 0% 98%;
-    --primary-glow: 270 100% 75%;
+    --primary-glow: 210 100% 70%;
 
-    --secondary: 220 14% 96%;
-    --secondary-foreground: 220 9% 9%;
+    --secondary: 210 30% 92%;
+    --secondary-foreground: 210 20% 15%;
 
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 9% 46%;
+    --muted: 210 30% 92%;
+    --muted-foreground: 210 15% 50%;
 
-    --accent: 262 83% 96%;
-    --accent-foreground: 262 83% 12%;
+    --accent: 210 90% 95%;
+    --accent-foreground: 210 90% 20%;
 
     --success: 142 71% 45%;
     --success-foreground: 0 0% 98%;
@@ -39,64 +41,60 @@ Cores modernas com gradientes elegantes. All colors MUST be HSL.
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 262 83% 58%;
+    --border: 210 20% 85%;
+    --input: 210 20% 85%;
+    --ring: 210 90% 40%;
 
     --radius: 0.75rem;
 
-    /* Gradientes personalizados */
+    /* Gradientes com tons azuis do Cimatec */
     --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
-    --gradient-subtle: linear-gradient(135deg, hsl(var(--background)), hsl(var(--muted)));
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(220 14% 98%));
+    --gradient-subtle: linear-gradient(135deg, hsl(210 40% 98%), hsl(210 30% 94%));
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(210 20% 98%));
+    --gradient-sidebar: linear-gradient(180deg, hsl(0 0% 100%), hsl(210 15% 97%));
 
     /* Sombras elegantes */
     --shadow-soft: 0 4px 6px -1px hsl(var(--primary) / 0.1);
     --shadow-glow: 0 10px 40px -10px hsl(var(--primary) / 0.3);
-    --shadow-card: 0 4px 20px -4px hsl(220 9% 46% / 0.1);
+    --shadow-card: 0 4px 20px -4px hsl(210 15% 50% / 0.1);
 
     /* Animações suaves */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-spring: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
+    /* Sidebar com tons do Cimatec */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 210 20% 25%;
+    --sidebar-primary: 210 90% 40%;
     --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-accent: 210 30% 95%;
+    --sidebar-accent-foreground: 210 20% 25%;
+    --sidebar-border: 210 20% 90%;
+    --sidebar-ring: 210 90% 40%;
   }
 
   .dark {
-    --background: 220 9% 5%;
+    /* Dark mode com tons azuis do Cimatec */
+    --background: 210 25% 8%;
     --foreground: 0 0% 98%;
 
-    --card: 220 9% 8%;
+    --card: 210 25% 12%;
     --card-foreground: 0 0% 98%;
 
-    --popover: 220 9% 8%;
+    --popover: 210 25% 12%;
     --popover-foreground: 0 0% 98%;
 
-    --primary: 262 83% 58%;
+    --primary: 210 90% 50%;
     --primary-foreground: 0 0% 98%;
-    --primary-glow: 270 100% 75%;
+    --primary-glow: 210 100% 70%;
 
-    --secondary: 220 9% 15%;
+    --secondary: 210 20% 20%;
     --secondary-foreground: 0 0% 98%;
 
-    --muted: 220 9% 15%;
-    --muted-foreground: 220 9% 65%;
+    --muted: 210 20% 20%;
+    --muted-foreground: 210 10% 70%;
 
-    --accent: 262 83% 15%;
+    --accent: 210 90% 20%;
     --accent-foreground: 0 0% 98%;
 
     --success: 142 71% 45%;
@@ -108,28 +106,29 @@ Cores modernas com gradientes elegantes. All colors MUST be HSL.
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 220 9% 20%;
-    --input: 220 9% 20%;
-    --ring: 262 83% 58%;
+    --border: 210 15% 25%;
+    --input: 210 15% 25%;
+    --ring: 210 90% 50%;
 
     /* Gradientes para dark mode */
     --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
-    --gradient-subtle: linear-gradient(135deg, hsl(var(--background)), hsl(var(--muted)));
-    --gradient-card: linear-gradient(145deg, hsl(220 9% 8%), hsl(220 9% 12%));
+    --gradient-subtle: linear-gradient(135deg, hsl(210 25% 8%), hsl(210 20% 15%));
+    --gradient-card: linear-gradient(145deg, hsl(210 25% 12%), hsl(210 20% 18%));
+    --gradient-sidebar: linear-gradient(180deg, hsl(210 25% 10%), hsl(210 20% 15%));
 
     /* Sombras para dark mode */
     --shadow-soft: 0 4px 6px -1px hsl(var(--primary) / 0.2);
     --shadow-glow: 0 10px 40px -10px hsl(var(--primary) / 0.4);
     --shadow-card: 0 4px 20px -4px hsl(0 0% 0% / 0.3);
 
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-background: 210 25% 10%;
+    --sidebar-foreground: 210 15% 85%;
+    --sidebar-primary: 210 90% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-accent: 210 20% 18%;
+    --sidebar-accent-foreground: 210 15% 85%;
+    --sidebar-border: 210 15% 25%;
+    --sidebar-ring: 210 90% 50%;
   }
 }
 

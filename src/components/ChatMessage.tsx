@@ -1,0 +1,128 @@
+import React from 'react';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Bot, User, Copy, Download, FileText, Image as ImageIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+interface ChatMessageProps {
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp?: Date;
+  file?: File;
+  isTyping?: boolean;
+}
+
+export const ChatMessage = ({ role, content, timestamp, file, isTyping }: ChatMessageProps) => {
+  const handleCopy = () => {
+    navigator.clipboard.writeText(content);
+  };
+
+  const handleDownload = () => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = file.name;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const getFileIcon = (file: File) => {
+    if (file.type.includes('pdf')) {
+      return <FileText className="h-4 w-4 text-red-500" />;
+    }
+    if (file.type.includes('image')) {
+      return <ImageIcon className="h-4 w-4 text-green-500" />;
+    }
+    return <FileText className="h-4 w-4 text-blue-500" />;
+  };
+
+  return (
+    <div className={cn(
+      "flex gap-4 p-6",
+      role === 'user' ? "bg-transparent" : "bg-muted/30"
+    )}>
+      <div className="flex-shrink-0">
+        {role === 'assistant' ? (
+          <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+            <Bot className="h-4 w-4 text-primary-foreground" />
+          </div>
+        ) : (
+          <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center">
+            <User className="h-4 w-4 text-secondary-foreground" />
+          </div>
+        )}
+      </div>
+
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 mb-2">
+          <span className="font-medium text-sm">
+            {role === 'assistant' ? 'AI Assistant' : 'Você'}
+          </span>
+          {timestamp && (
+            <span className="text-xs text-muted-foreground">
+              {timestamp.toLocaleTimeString('pt-BR', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+              })}
+            </span>
+          )}
+        </div>
+
+        {file && (
+          <Card className="mb-3 p-3 bg-card border-input max-w-sm">
+            <div className="flex items-center gap-2">
+              {getFileIcon(file)}
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium truncate">{file.name}</p>
+                <p className="text-xs text-muted-foreground">
+                  {(file.size / 1024 / 1024).toFixed(2)} MB
+                </p>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleDownload}
+                className="h-8 w-8 p-0"
+              >
+                <Download className="h-3 w-3" />
+              </Button>
+            </div>
+          </Card>
+        )}
+
+        <div className="prose prose-sm max-w-none">
+          {isTyping ? (
+            <div className="flex items-center gap-1 text-muted-foreground">
+              <span>Digitando</span>
+              <div className="flex gap-1">
+                <div className="w-1 h-1 bg-current rounded-full animate-pulse"></div>
+                <div className="w-1 h-1 bg-current rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
+                <div className="w-1 h-1 bg-current rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></div>
+              </div>
+            </div>
+          ) : (
+            <div className="whitespace-pre-wrap text-sm">
+              {content}
+            </div>
+          )}
+        </div>
+
+        {content && !isTyping && role === 'assistant' && (
+          <div className="flex items-center gap-2 mt-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleCopy}
+              className="h-8 px-2 text-xs"
+            >
+              <Copy className="h-3 w-3 mr-1" />
+              Copiar
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
