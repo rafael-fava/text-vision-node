@@ -51,56 +51,10 @@ const Index = () => {
   const handleFileUpload = async (file: File) => {
     setUploadedFile(file);
     
-    // Se for PDF, extrair texto automaticamente
-    if (file.type === 'application/pdf') {
-      try {
-        const text = await pdfService.extractText(file);
-        const formattedText = pdfService.formatText(text);
-        
-        // Adicionar mensagem do usuário com arquivo
-        const userMessage: Message = {
-          id: Date.now().toString(),
-          role: 'user',
-          content: `Arquivo carregado: ${file.name}`,
-          timestamp: new Date(),
-          file: file
-        };
-        
-        setMessages(prev => [...prev, userMessage]);
-        
-        // Adicionar mensagem automática da IA com o texto extraído
-        const aiMessage: Message = {
-          id: (Date.now() + 1).toString(),
-          role: 'assistant',
-          content: `PDF processado com sucesso! Extraí ${formattedText.split(/\s+/).length} palavras.\n\nTexto extraído:\n\n${formattedText.slice(0, 500)}${formattedText.length > 500 ? '...' : ''}`,
-          timestamp: new Date()
-        };
-        
-        setMessages(prev => [...prev, aiMessage]);
-        
-        toast({
-          title: "PDF processado!",
-          description: `Texto extraído com sucesso.`,
-        });
-      } catch (error) {
-        toast({
-          variant: "destructive",
-          title: "Erro ao processar PDF",
-          description: "Não foi possível extrair o texto do arquivo.",
-        });
-      }
-    } else {
-      // Para outros tipos de arquivo
-      const userMessage: Message = {
-        id: Date.now().toString(),
-        role: 'user',
-        content: `Arquivo carregado: ${file.name}`,
-        timestamp: new Date(),
-        file: file
-      };
-      
-      setMessages(prev => [...prev, userMessage]);
-    }
+    toast({
+      title: "Arquivo anexado!",
+      description: `${file.name} está pronto para ser processado junto com sua próxima mensagem.`,
+    });
   };
 
   const handleSendMessage = async () => {
@@ -117,11 +71,26 @@ const Index = () => {
     setMessages(prev => [...prev, userMessage]);
     setInputValue('');
     setIsLoading(true);
-    setUploadedFile(null);
 
     try {
-      // Simular resposta da IA
-      const response = await llamaService.generateResponse(inputValue, '');
+      let context = '';
+      
+      // Se há arquivo anexado, extrair contexto
+      if (uploadedFile) {
+        if (uploadedFile.type === 'application/pdf') {
+          console.log('Extraindo texto do PDF para enviar ao Llama...');
+          const extractedText = await pdfService.extractText(uploadedFile);
+          context = pdfService.formatText(extractedText);
+          console.log('Texto extraído:', context.substring(0, 200) + '...');
+        } else if (uploadedFile.type.startsWith('image/')) {
+          // Para imagens, adicionar informações básicas
+          context = `[IMAGEM ANEXADA: ${uploadedFile.name}, tipo: ${uploadedFile.type}, tamanho: ${(uploadedFile.size / 1024).toFixed(1)}KB]
+          
+Nota: Para análise completa de imagens, seria necessário OCR ou modelo de visão computacional.`;
+        }
+      }
+      
+      const response = await llamaService.generateResponse(inputValue, context);
       
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
@@ -139,6 +108,7 @@ const Index = () => {
       });
     } finally {
       setIsLoading(false);
+      setUploadedFile(null);
     }
   };
 

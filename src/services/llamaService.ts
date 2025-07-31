@@ -17,12 +17,19 @@ class LlamaService {
 
   async generateResponse(prompt: string, context: string): Promise<string> {
     try {
-      const fullPrompt = `${prompt}
+      let fullPrompt = prompt;
+      
+      // Se houver contexto (texto de PDF ou informações de arquivo), incluir no prompt
+      if (context && context.trim()) {
+        fullPrompt = `${prompt}
 
-Texto do documento:
+Contexto adicional do arquivo:
 ${context}
 
-Por favor, processe o texto acima seguindo as instruções do prompt.`;
+Por favor, responda à pergunta considerando o contexto fornecido acima.`;
+      }
+
+      console.log('Enviando para Llama:', { prompt: fullPrompt.substring(0, 200) + '...' });
 
       const response = await fetch(`${this.baseUrl}/api/generate`, {
         method: 'POST',
@@ -46,6 +53,7 @@ Por favor, processe o texto acima seguindo as instruções do prompt.`;
       }
 
       const data: LlamaResponse = await response.json();
+      console.log('Resposta do Llama recebida:', data.response.substring(0, 100) + '...');
       return data.response;
 
     } catch (error) {
