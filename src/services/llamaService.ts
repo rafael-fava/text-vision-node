@@ -12,26 +12,54 @@ export interface LlamaResponse {
     done: boolean;
 }
 
+interface ConversationMessage {
+    role: "user" | "assistant";
+    content: string;
+    timestamp: Date;
+}
+
 class LlamaService {
     private baseUrl = "http://localhost:11434"; // URL padrão do Ollama
+    private conversationHistory: ConversationMessage[] = [];
+    private documentContext: string = "";
 
-    async generateResponse(prompt: string, context: string): Promise<string> {
+    // Método para definir o contexto do documento (PDF)
+    setDocumentContext(context: string) {
+        this.documentContext = context;
+        console.log(
+            "📄 Contexto do documento definido:",
+            context.length,
+            "caracteres"
+        );
+    }
+
+    // Método para limpar o histórico da conversa
+    clearConversation() {
+        this.conversationHistory = [];
+        console.log("🗑️ Histórico da conversa limpo");
+    }
+
+    // Método para obter o histórico da conversa
+    getConversationHistory(): ConversationMessage[] {
+        return [...this.conversationHistory];
+    }
+
+    async generateResponse(prompt: string, context?: string): Promise<string> {
         try {
-            let fullPrompt = prompt;
+            // Adicionar a mensagem do usuário ao histórico
+            this.conversationHistory.push({
+                role: "user",
+                content: prompt,
+                timestamp: new Date(),
+            });
 
-            // Se houver contexto (texto de PDF ou informações de arquivo), incluir no prompt
-            if (context && context.trim()) {
-                fullPrompt = `${prompt}
-
-Contexto adicional do arquivo:
-${context}
-
-Por favor, responda à pergunta considerando o contexto fornecido acima.`;
-            }
+            // Construir o prompt completo com contexto e histórico
+            let fullPrompt = this.buildFullPrompt(prompt, context);
 
             console.log("🔄 Enviando para Llama:", {
                 prompt: fullPrompt.substring(0, 200) + "...",
-                contextLength: context.length,
+                contextLength: this.documentContext.length,
+                conversationLength: this.conversationHistory.length,
                 fullPromptLength: fullPrompt.length,
             });
 
@@ -78,6 +106,14 @@ Por favor, responda à pergunta considerando o contexto fornecido acima.`;
             }
 
             const data: LlamaResponse = await response.json();
+
+            // Adicionar a resposta do assistente ao histórico
+            this.conversationHistory.push({
+                role: "assistant",
+                content: data.response,
+                timestamp: new Date(),
+            });
+
             console.log(
                 "✅ Resposta do Llama recebida:",
                 data.response.substring(0, 100) + "..."
@@ -88,8 +124,62 @@ Por favor, responda à pergunta considerando o contexto fornecido acima.`;
 
             // Fallback: simulação para desenvolvimento/demonstração
             console.log("🔄 Usando resposta simulada como fallback");
-            return this.generateMockResponse(prompt, context);
+            const mockResponse = this.generateMockResponse(
+                prompt,
+                context || this.documentContext
+            );
+
+            // Adicionar a resposta simulada ao histórico
+            this.conversationHistory.push({
+                role: "assistant",
+                content: mockResponse,
+                timestamp: new Date(),
+            });
+
+            return mockResponse;
         }
+    }
+
+    private buildFullPrompt(
+        currentPrompt: string,
+        additionalContext?: string
+    ): string {
+        let fullPrompt = "";
+
+        // Adicionar contexto do documento se existir
+        if (this.documentContext && this.documentContext.trim()) {
+            fullPrompt += `CONTEXTO DO DOCUMENTO:
+${this.documentContext}
+
+`;
+        }
+
+        // Adicionar contexto adicional se fornecido
+        if (additionalContext && additionalContext.trim()) {
+            fullPrompt += `CONTEXTO ADICIONAL:
+${additionalContext}
+
+`;
+        }
+
+        // Adicionar histórico da conversa (últimas 5 mensagens para não sobrecarregar)
+        const recentHistory = this.conversationHistory.slice(-10);
+        if (recentHistory.length > 0) {
+            fullPrompt += `HISTÓRICO DA CONVERSA:
+`;
+            recentHistory.forEach((msg) => {
+                const role = msg.role === "user" ? "Usuário" : "Assistente";
+                fullPrompt += `${role}: ${msg.content}\n`;
+            });
+            fullPrompt += `\n`;
+        }
+
+        // Adicionar a pergunta atual
+        fullPrompt += `PERGUNTA ATUAL: ${currentPrompt}
+
+INSTRUÇÕES: Responda à pergunta atual considerando todo o contexto fornecido acima, incluindo o documento e o histórico da conversa. Mantenha consistência com as respostas anteriores.`;
+
+        return fullPrompt;
     }
 
     private generateMockResponse(prompt: string, context: string): string {

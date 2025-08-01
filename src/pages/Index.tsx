@@ -90,9 +90,7 @@ const Index = () => {
     setIsLoading(true);
 
     try {
-      let context = '';
-
-      // Se há arquivo anexado, extrair contexto
+      // Se há arquivo anexado, extrair contexto e definir no serviço
       if (uploadedFile) {
         console.log('📎 Processando arquivo anexado:', uploadedFile.name, uploadedFile.type);
 
@@ -100,29 +98,35 @@ const Index = () => {
           console.log('📄 Extraindo texto do PDF para enviar ao Llama...');
           try {
             const extractedText = await pdfService.extractText(uploadedFile);
-            context = pdfService.formatText(extractedText);
-            console.log('✅ Texto extraído e formatado:', context.length, 'caracteres');
-            console.log('📝 Primeiros 200 caracteres:', context.substring(0, 200) + '...');
+            const formattedText = pdfService.formatText(extractedText);
+            console.log('✅ Texto extraído e formatado:', formattedText.length, 'caracteres');
+            console.log('📝 Primeiros 200 caracteres:', formattedText.substring(0, 200) + '...');
+
+            // Definir o contexto do documento no serviço
+            llamaService.setDocumentContext(formattedText);
           } catch (pdfError) {
             console.error('❌ Erro ao extrair texto do PDF:', pdfError);
-            context = `[ERRO AO PROCESSAR PDF: ${uploadedFile.name}]`;
+            const errorContext = `[ERRO AO PROCESSAR PDF: ${uploadedFile.name}]`;
+            llamaService.setDocumentContext(errorContext);
           }
         } else if (uploadedFile.type.startsWith('image/')) {
           console.log('🖼️ Processando imagem...');
           // Para imagens, adicionar informações básicas
-          context = `[IMAGEM ANEXADA: ${uploadedFile.name}, tipo: ${uploadedFile.type}, tamanho: ${(uploadedFile.size / 1024).toFixed(1)}KB]
+          const imageContext = `[IMAGEM ANEXADA: ${uploadedFile.name}, tipo: ${uploadedFile.type}, tamanho: ${(uploadedFile.size / 1024).toFixed(1)}KB]
           
 Nota: Para análise completa de imagens, seria necessário OCR ou modelo de visão computacional.`;
+          llamaService.setDocumentContext(imageContext);
         } else {
           console.log('📄 Arquivo de tipo desconhecido:', uploadedFile.type);
-          context = `[ARQUIVO ANEXADO: ${uploadedFile.name}, tipo: ${uploadedFile.type}, tamanho: ${(uploadedFile.size / 1024).toFixed(1)}KB]`;
+          const fileContext = `[ARQUIVO ANEXADO: ${uploadedFile.name}, tipo: ${uploadedFile.type}, tamanho: ${(uploadedFile.size / 1024).toFixed(1)}KB]`;
+          llamaService.setDocumentContext(fileContext);
         }
       } else {
         console.log('📝 Nenhum arquivo anexado, enviando apenas texto');
       }
 
-      console.log('🤖 Enviando para Llama com contexto:', context.length, 'caracteres');
-      const response = await llamaService.generateResponse(inputValue, context);
+      console.log('🤖 Enviando para Llama com contexto de conversa');
+      const response = await llamaService.generateResponse(inputValue);
 
       console.log('✅ Resposta recebida do Llama:', response.length, 'caracteres');
 
@@ -153,6 +157,8 @@ Nota: Para análise completa de imagens, seria necessário OCR ou modelo de vis�
     setInputValue('');
     setUploadedFile(null);
     setSelectedChatId(undefined);
+    // Limpar o contexto da conversa no serviço
+    llamaService.clearConversation();
   };
 
   const handleSelectChat = (chatId: string) => {
