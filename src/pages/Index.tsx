@@ -6,6 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { ChatSidebar } from '@/components/ChatSidebar';
 import { ChatInput } from '@/components/ChatInput';
 import { ChatMessage } from '@/components/ChatMessage';
+import { TestComponent } from '@/components/TestComponent';
 import { PDFService } from '@/services/pdfService';
 import { llamaService } from '@/services/llamaService';
 import { useToast } from '@/hooks/use-toast';
@@ -35,7 +36,8 @@ const Index = () => {
   const [chatHistory, setChatHistory] = useState<ChatItem[]>([]);
   const [selectedChatId, setSelectedChatId] = useState<string>();
   const [showSidebar, setShowSidebar] = useState(true);
-  
+  const [showTestComponent, setShowTestComponent] = useState(false);
+
   const { toast } = useToast();
   const pdfService = new PDFService();
 
@@ -44,13 +46,22 @@ const Index = () => {
   }, []);
 
   const checkLlamaConnection = async () => {
+    console.log('🔍 Verificando conexão com Llama...');
     const connected = await llamaService.checkConnection();
+    console.log('📡 Status da conexão Llama:', connected);
     setLlamaConnected(connected);
   };
 
   const handleFileUpload = async (file: File) => {
+    console.log('📎 Arquivo selecionado:', {
+      name: file.name,
+      type: file.type,
+      size: file.size,
+      lastModified: new Date(file.lastModified).toISOString()
+    });
+
     setUploadedFile(file);
-    
+
     toast({
       title: "Arquivo anexado!",
       description: `${file.name} está pronto para ser processado junto com sua próxima mensagem.`,
@@ -59,6 +70,12 @@ const Index = () => {
 
   const handleSendMessage = async () => {
     if (!inputValue.trim()) return;
+
+    console.log('🚀 Iniciando envio de mensagem...', {
+      inputValue: inputValue.substring(0, 100) + '...',
+      hasFile: !!uploadedFile,
+      fileName: uploadedFile?.name
+    });
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -74,33 +91,51 @@ const Index = () => {
 
     try {
       let context = '';
-      
+
       // Se há arquivo anexado, extrair contexto
       if (uploadedFile) {
+        console.log('📎 Processando arquivo anexado:', uploadedFile.name, uploadedFile.type);
+
         if (uploadedFile.type === 'application/pdf') {
-          console.log('Extraindo texto do PDF para enviar ao Llama...');
-          const extractedText = await pdfService.extractText(uploadedFile);
-          context = pdfService.formatText(extractedText);
-          console.log('Texto extraído:', context.substring(0, 200) + '...');
+          console.log('📄 Extraindo texto do PDF para enviar ao Llama...');
+          try {
+            const extractedText = await pdfService.extractText(uploadedFile);
+            context = pdfService.formatText(extractedText);
+            console.log('✅ Texto extraído e formatado:', context.length, 'caracteres');
+            console.log('📝 Primeiros 200 caracteres:', context.substring(0, 200) + '...');
+          } catch (pdfError) {
+            console.error('❌ Erro ao extrair texto do PDF:', pdfError);
+            context = `[ERRO AO PROCESSAR PDF: ${uploadedFile.name}]`;
+          }
         } else if (uploadedFile.type.startsWith('image/')) {
+          console.log('🖼️ Processando imagem...');
           // Para imagens, adicionar informações básicas
           context = `[IMAGEM ANEXADA: ${uploadedFile.name}, tipo: ${uploadedFile.type}, tamanho: ${(uploadedFile.size / 1024).toFixed(1)}KB]
           
 Nota: Para análise completa de imagens, seria necessário OCR ou modelo de visão computacional.`;
+        } else {
+          console.log('📄 Arquivo de tipo desconhecido:', uploadedFile.type);
+          context = `[ARQUIVO ANEXADO: ${uploadedFile.name}, tipo: ${uploadedFile.type}, tamanho: ${(uploadedFile.size / 1024).toFixed(1)}KB]`;
         }
+      } else {
+        console.log('📝 Nenhum arquivo anexado, enviando apenas texto');
       }
-      
+
+      console.log('🤖 Enviando para Llama com contexto:', context.length, 'caracteres');
       const response = await llamaService.generateResponse(inputValue, context);
-      
+
+      console.log('✅ Resposta recebida do Llama:', response.length, 'caracteres');
+
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
         content: response,
         timestamp: new Date()
       };
-      
+
       setMessages(prev => [...prev, aiMessage]);
     } catch (error) {
+      console.error('❌ Erro ao processar mensagem:', error);
       toast({
         variant: "destructive",
         title: "Erro",
@@ -109,6 +144,7 @@ Nota: Para análise completa de imagens, seria necessário OCR ou modelo de vis�
     } finally {
       setIsLoading(false);
       setUploadedFile(null);
+      console.log('✅ Processamento concluído');
     }
   };
 
@@ -154,7 +190,7 @@ Nota: Para análise completa de imagens, seria necessário OCR ou modelo de vis�
               >
                 <Menu className="h-4 w-4" />
               </Button>
-              
+
               <div className="flex items-center gap-2">
                 <div className="p-2 rounded-lg bg-primary/10">
                   <Bot className="h-5 w-5 text-primary" />
@@ -172,6 +208,13 @@ Nota: Para análise completa de imagens, seria necessário OCR ou modelo de vis�
               <Button
                 variant="ghost"
                 size="sm"
+                onClick={() => setShowTestComponent(!showTestComponent)}
+              >
+                🧪 Teste
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={checkLlamaConnection}
               >
                 <Settings className="h-4 w-4" />
@@ -182,7 +225,9 @@ Nota: Para análise completa de imagens, seria necessário OCR ou modelo de vis�
 
         {/* Chat Area */}
         <div className="flex-1 flex flex-col">
-          {messages.length === 0 ? (
+          {showTestComponent ? (
+            <TestComponent />
+          ) : messages.length === 0 ? (
             // Welcome Screen
             <div className="flex-1 flex flex-col items-center justify-center p-8">
               <div className="text-center max-w-2xl">
@@ -197,7 +242,7 @@ Nota: Para análise completa de imagens, seria necessário OCR ou modelo de vis�
                 <p className="text-lg text-muted-foreground mb-8">
                   Como posso ajudá-lo hoje? Você pode fazer upload de PDFs, imagens ou outros documentos.
                 </p>
-                
+
                 {!llamaConnected && (
                   <Card className="p-4 bg-warning/5 border-warning/20 mb-6">
                     <p className="text-sm text-warning-foreground">
