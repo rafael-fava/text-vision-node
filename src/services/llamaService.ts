@@ -26,17 +26,11 @@ class LlamaService {
     // Método para definir o contexto do documento (PDF)
     setDocumentContext(context: string) {
         this.documentContext = context;
-        console.log(
-            "📄 Contexto do documento definido:",
-            context.length,
-            "caracteres"
-        );
     }
 
     // Método para limpar o histórico da conversa
     clearConversation() {
         this.conversationHistory = [];
-        console.log("🗑️ Histórico da conversa limpo");
     }
 
     // Método para obter o histórico da conversa
@@ -56,13 +50,6 @@ class LlamaService {
             // Construir o prompt completo com contexto e histórico
             let fullPrompt = this.buildFullPrompt(prompt, context);
 
-            console.log("🔄 Enviando para Llama:", {
-                prompt: fullPrompt.substring(0, 200) + "...",
-                contextLength: this.documentContext.length,
-                conversationLength: this.conversationHistory.length,
-                fullPromptLength: fullPrompt.length,
-            });
-
             const requestBody = {
                 model: "llama3.2:3b",
                 prompt: fullPrompt,
@@ -74,11 +61,6 @@ class LlamaService {
                 },
             };
 
-            console.log(
-                "📤 Request body:",
-                JSON.stringify(requestBody, null, 2)
-            );
-
             const response = await fetch(`${this.baseUrl}/api/generate`, {
                 method: "POST",
                 headers: {
@@ -87,19 +69,8 @@ class LlamaService {
                 body: JSON.stringify(requestBody),
             });
 
-            console.log(
-                "📥 Response status:",
-                response.status,
-                response.statusText
-            );
-
             if (!response.ok) {
                 const errorText = await response.text();
-                console.error(
-                    "❌ Erro na API do Llama:",
-                    response.status,
-                    errorText
-                );
                 throw new Error(
                     `Erro na API do Llama: ${response.status} - ${errorText}`
                 );
@@ -114,16 +85,9 @@ class LlamaService {
                 timestamp: new Date(),
             });
 
-            console.log(
-                "✅ Resposta do Llama recebida:",
-                data.response.substring(0, 100) + "..."
-            );
             return data.response;
         } catch (error) {
-            console.error("❌ Erro ao conectar com Llama 3:", error);
-
             // Fallback: simulação para desenvolvimento/demonstração
-            console.log("🔄 Usando resposta simulada como fallback");
             const mockResponse = this.generateMockResponse(
                 prompt,
                 context || this.documentContext
@@ -162,7 +126,7 @@ ${additionalContext}
 `;
         }
 
-        // Adicionar histórico da conversa (últimas 5 mensagens para não sobrecarregar)
+        // Adicionar histórico da conversa (últimas 10 mensagens para não sobrecarregar)
         const recentHistory = this.conversationHistory.slice(-10);
         if (recentHistory.length > 0) {
             fullPrompt += `HISTÓRICO DA CONVERSA:
@@ -260,29 +224,16 @@ O serviço tentará conectar automaticamente quando o Llama 3 estiver disponíve
 
     async checkConnection(): Promise<boolean> {
         try {
-            console.log("🔍 Verificando conexão com Ollama...");
             const response = await fetch(`${this.baseUrl}/api/tags`, {
                 method: "GET",
             });
 
-            console.log("📡 Status da conexão:", response.status);
-
             if (response.ok) {
-                const data = await response.json();
-                console.log(
-                    "✅ Ollama conectado, modelos disponíveis:",
-                    data.models?.map((m: any) => m.name) || []
-                );
                 return true;
             } else {
-                console.log(
-                    "❌ Ollama não respondeu corretamente:",
-                    response.status
-                );
                 return false;
             }
         } catch (error) {
-            console.error("❌ Erro ao verificar conexão com Ollama:", error);
             return false;
         }
     }

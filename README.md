@@ -1,73 +1,89 @@
-# Welcome to your Lovable project
+# JurisBahIA
 
-## Project info
+## Sobre o Projeto
 
-**URL**: https://lovable.dev/projects/7ae8f0ec-4669-438c-91e8-95cb67e01a11
+JurisBahIA é uma aplicação de inteligência artificial para análise de documentos jurídicos, desenvolvida com React, TypeScript e integração com Llama 3 local via Ollama.
 
-## How can I edit this code?
+## Funcionalidades
 
-There are several ways of editing your application.
+-   **Análise de PDFs**: Extração e análise de texto de documentos PDF
+-   **IA Local**: Integração com Llama 3.2 via Ollama para processamento local
+-   **Contexto de Conversa**: Mantém histórico da conversa para respostas consistentes
+-   **Interface Moderna**: UI responsiva com Shadcn/UI e Tailwind CSS
 
-**Use Lovable**
+## Tecnologias Utilizadas
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/7ae8f0ec-4669-438c-91e8-95cb67e01a11) and start prompting.
+-   **Frontend**: React 18, TypeScript, Vite
+-   **UI**: Shadcn/UI, Tailwind CSS
+-   **IA**: Llama 3.2 (via Ollama)
+-   **PDF**: PDF.js para extração de texto
 
-Changes made via Lovable will be committed automatically to this repo.
+## Como Executar
 
-**Use your preferred IDE**
+### Pré-requisitos
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+-   Node.js (versão 18 ou superior)
+-   Ollama instalado e configurado
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+### Instalação
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+# Clone o repositório
+git clone <URL_DO_REPOSITORIO>
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+# Navegue para o diretório do projeto
+cd jurisbah-ai
 
-# Step 3: Install the necessary dependencies.
-npm i
+# Instale as dependências
+npm install
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# Inicie o servidor de desenvolvimento
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+### Configuração do Ollama
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+1. Instale o Ollama: https://ollama.ai/
+2. Execute o modelo Llama 3.2:
 
-**Use GitHub Codespaces**
+```sh
+ollama pull llama3.2:3b
+ollama run llama3.2:3b
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+3. Certifique-se de que o Ollama está rodando na porta 11434
 
-## What technologies are used for this project?
+## Como Usar
 
-This project is built with:
+1. Acesse a aplicação em `http://localhost:8080`
+2. Faça upload de um arquivo PDF
+3. Faça perguntas sobre o documento
+4. O JurisBahIA manterá o contexto da conversa
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Estrutura do Projeto
 
-## How can I deploy this project?
+```
+src/
+├── components/     # Componentes React
+├── services/       # Serviços (PDF, Llama)
+├── pages/          # Páginas da aplicação
+├── hooks/          # Hooks customizados
+└── lib/            # Utilitários
+```
 
-Simply open [Lovable](https://lovable.dev/projects/7ae8f0ec-4669-438c-91e8-95cb67e01a11) and click on Share -> Publish.
+## Desenvolvimento
 
-## Can I connect a custom domain to my Lovable project?
+```sh
+# Executar em modo desenvolvimento
+npm run dev
 
-Yes, you can!
+# Build para produção
+npm run build
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+# Preview do build
+npm run preview
+```
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+## Licença
+
+Este projeto é privado e desenvolvido para uso específico.
