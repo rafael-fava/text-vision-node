@@ -8,7 +8,7 @@ import { ChatMessage } from '@/components/ChatMessage';
 import { PDFService } from '@/services/pdfService';
 import { llamaService } from '@/services/llamaService';
 import { useToast } from '@/hooks/use-toast';
-import { Bot, Sparkles, Settings } from 'lucide-react';
+import { Sparkles, Settings } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -128,14 +128,24 @@ Nota: Para análise completa de imagens, seria necessário OCR ou modelo de vis�
         {/* Header */}
         <header className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
           <div className="flex h-16 items-center px-6">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-primary/10">
-                  <Bot className="h-5 w-5 text-primary" />
+            <div className="flex items-center gap-4">
+              {/* Logo */}
+              <div className="flex items-center gap-3">
+                <div className="logo-container w-10 h-10 rounded-lg bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20">
+                  <img
+                    src="/logo1.png"
+                    alt="JurisBahIA"
+                    className="logo-image w-8 h-8"
+                  />
                 </div>
-                <div>
-                  <h1 className="text-lg font-semibold">JurisBahIA</h1>
-                  <Badge variant={llamaConnected ? "default" : "secondary"} className="text-xs">
+                <div className="flex flex-col items-start">
+                  <img
+                    src="/logo2.png"
+                    alt="JurisBahIA"
+
+                    className="logo-text-image h-4 mb-1"
+                  />
+                  <Badge variant={llamaConnected ? "default" : "secondary"} className="text-xs w-fit">
                     {llamaConnected ? 'Llama 3 Conectado' : 'Modo Demonstração'}
                   </Badge>
                 </div>
@@ -147,6 +157,7 @@ Nota: Para análise completa de imagens, seria necessário OCR ou modelo de vis�
                 variant="ghost"
                 size="sm"
                 onClick={checkLlamaConnection}
+                className="hover:bg-primary/10 transition-colors"
               >
                 <Settings className="h-4 w-4" />
               </Button>
@@ -161,13 +172,22 @@ Nota: Para análise completa de imagens, seria necessário OCR ou modelo de vis�
             <div className="flex-1 flex flex-col items-center justify-center p-8">
               <div className="text-center max-w-2xl">
                 <div className="flex items-center justify-center gap-3 mb-6">
-                  <div className="p-4 rounded-full bg-primary/10">
-                    <Sparkles className="h-12 w-12 text-primary" />
+                  <div className="logo-container w-20 h-20 rounded-full bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 shadow-lg">
+                    <img
+                      src="/logo1.png"
+                      alt="JurisBahIA"
+                      className="logo-image w-16 h-16"
+                    />
                   </div>
                 </div>
-                <h2 className="text-3xl font-bold mb-4">
-                  Olá! Sou o JurisBahIA
-                </h2>
+                <div className="flex flex-col items-center gap-4 mb-6">
+                  <img
+                    src="/logo2.png"
+                    alt="JurisBahIA"
+                    className="logo-text-image h-12"
+                  />
+
+                </div>
                 <p className="text-lg text-muted-foreground mb-8">
                   Olá! Sou seu assistente de IA especializado em questões jurídicas. Envie PDFs, imagens ou documentos e eu analisarei o conteúdo para lhe orientar com precisão.
                 </p>

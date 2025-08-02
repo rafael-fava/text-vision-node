@@ -7,137 +7,196 @@ Cores modernas com gradientes elegantes. All colors MUST be HSL.
 */
 
 @layer base {
-  :root {
-    /* Cores inspiradas no Cimatec com fundo azul suave */
-    --background: 210 40% 95%;
-    --foreground: 210 20% 15%;
+    :root {
+        /* Cores inspiradas no Cimatec com fundo azul suave */
+        --background: 210 40% 95%;
+        --foreground: 210 20% 15%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 210 20% 15%;
+        --card: 0 0% 100%;
+        --card-foreground: 210 20% 15%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 210 20% 15%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 210 20% 15%;
 
-    /* Primary usando o azul do Cimatec */
-    --primary: 210 90% 40%;
-    --primary-foreground: 0 0% 98%;
-    --primary-glow: 210 100% 70%;
+        /* Primary usando o azul do Cimatec */
+        --primary: 210 90% 40%;
+        --primary-foreground: 0 0% 98%;
+        --primary-glow: 210 100% 70%;
 
-    --secondary: 210 30% 92%;
-    --secondary-foreground: 210 20% 15%;
+        --secondary: 210 30% 92%;
+        --secondary-foreground: 210 20% 15%;
 
-    --muted: 210 30% 92%;
-    --muted-foreground: 210 15% 50%;
+        --muted: 210 30% 92%;
+        --muted-foreground: 210 15% 50%;
 
-    --accent: 210 90% 95%;
-    --accent-foreground: 210 90% 20%;
+        --accent: 210 90% 95%;
+        --accent-foreground: 210 90% 20%;
 
-    --success: 142 71% 45%;
-    --success-foreground: 0 0% 98%;
+        --success: 142 71% 45%;
+        --success-foreground: 0 0% 98%;
 
-    --warning: 38 92% 50%;
-    --warning-foreground: 0 0% 98%;
+        --warning: 38 92% 50%;
+        --warning-foreground: 0 0% 98%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
+        --destructive: 0 84% 60%;
+        --destructive-foreground: 0 0% 98%;
 
-    --border: 210 20% 85%;
-    --input: 210 20% 85%;
-    --ring: 210 90% 40%;
+        --border: 210 20% 85%;
+        --input: 210 20% 85%;
+        --ring: 210 90% 40%;
 
-    --radius: 0.75rem;
+        --radius: 0.75rem;
 
-    /* Gradientes com tons azuis do Cimatec */
-    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
-    --gradient-subtle: linear-gradient(135deg, hsl(210 40% 98%), hsl(210 30% 94%));
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(210 20% 98%));
-    --gradient-sidebar: linear-gradient(180deg, hsl(0 0% 100%), hsl(210 15% 97%));
+        /* Gradientes com tons azuis do Cimatec */
+        --gradient-primary: linear-gradient(
+            135deg,
+            hsl(var(--primary)),
+            hsl(var(--primary-glow))
+        );
+        --gradient-subtle: linear-gradient(
+            135deg,
+            hsl(210 40% 98%),
+            hsl(210 30% 94%)
+        );
+        --gradient-card: linear-gradient(
+            145deg,
+            hsl(0 0% 100%),
+            hsl(210 20% 98%)
+        );
+        --gradient-sidebar: linear-gradient(
+            180deg,
+            hsl(0 0% 100%),
+            hsl(210 15% 97%)
+        );
 
-    /* Sombras elegantes */
-    --shadow-soft: 0 4px 6px -1px hsl(var(--primary) / 0.1);
-    --shadow-glow: 0 10px 40px -10px hsl(var(--primary) / 0.3);
-    --shadow-card: 0 4px 20px -4px hsl(210 15% 50% / 0.1);
+        /* Sombras elegantes */
+        --shadow-soft: 0 4px 6px -1px hsl(var(--primary) / 0.1);
+        --shadow-glow: 0 10px 40px -10px hsl(var(--primary) / 0.3);
+        --shadow-card: 0 4px 20px -4px hsl(210 15% 50% / 0.1);
 
-    /* Animações suaves */
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-spring: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        /* Animações suaves */
+        --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        --transition-spring: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 
-    /* Sidebar com tons do Cimatec */
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 210 20% 25%;
-    --sidebar-primary: 210 90% 40%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 210 30% 95%;
-    --sidebar-accent-foreground: 210 20% 25%;
-    --sidebar-border: 210 20% 90%;
-    --sidebar-ring: 210 90% 40%;
-  }
+        /* Sidebar com tons do Cimatec */
+        --sidebar-background: 0 0% 100%;
+        --sidebar-foreground: 210 20% 25%;
+        --sidebar-primary: 210 90% 40%;
+        --sidebar-primary-foreground: 0 0% 98%;
+        --sidebar-accent: 210 30% 95%;
+        --sidebar-accent-foreground: 210 20% 25%;
+        --sidebar-border: 210 20% 90%;
+        --sidebar-ring: 210 90% 40%;
+    }
 
-  .dark {
-    /* Dark mode com tons azuis do Cimatec */
-    --background: 210 25% 8%;
-    --foreground: 0 0% 98%;
+    .dark {
+        /* Dark mode com tons azuis do Cimatec */
+        --background: 210 25% 8%;
+        --foreground: 0 0% 98%;
 
-    --card: 210 25% 12%;
-    --card-foreground: 0 0% 98%;
+        --card: 210 25% 12%;
+        --card-foreground: 0 0% 98%;
 
-    --popover: 210 25% 12%;
-    --popover-foreground: 0 0% 98%;
+        --popover: 210 25% 12%;
+        --popover-foreground: 0 0% 98%;
 
-    --primary: 210 90% 50%;
-    --primary-foreground: 0 0% 98%;
-    --primary-glow: 210 100% 70%;
+        --primary: 210 90% 50%;
+        --primary-foreground: 0 0% 98%;
+        --primary-glow: 210 100% 70%;
 
-    --secondary: 210 20% 20%;
-    --secondary-foreground: 0 0% 98%;
+        --secondary: 210 20% 20%;
+        --secondary-foreground: 0 0% 98%;
 
-    --muted: 210 20% 20%;
-    --muted-foreground: 210 10% 70%;
+        --muted: 210 20% 20%;
+        --muted-foreground: 210 10% 70%;
 
-    --accent: 210 90% 20%;
-    --accent-foreground: 0 0% 98%;
+        --accent: 210 90% 20%;
+        --accent-foreground: 0 0% 98%;
 
-    --success: 142 71% 45%;
-    --success-foreground: 0 0% 98%;
+        --success: 142 71% 45%;
+        --success-foreground: 0 0% 98%;
 
-    --warning: 38 92% 50%;
-    --warning-foreground: 0 0% 98%;
+        --warning: 38 92% 50%;
+        --warning-foreground: 0 0% 98%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
+        --destructive: 0 84% 60%;
+        --destructive-foreground: 0 0% 98%;
 
-    --border: 210 15% 25%;
-    --input: 210 15% 25%;
-    --ring: 210 90% 50%;
+        --border: 210 15% 25%;
+        --input: 210 15% 25%;
+        --ring: 210 90% 50%;
 
-    /* Gradientes para dark mode */
-    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
-    --gradient-subtle: linear-gradient(135deg, hsl(210 25% 8%), hsl(210 20% 15%));
-    --gradient-card: linear-gradient(145deg, hsl(210 25% 12%), hsl(210 20% 18%));
-    --gradient-sidebar: linear-gradient(180deg, hsl(210 25% 10%), hsl(210 20% 15%));
+        /* Gradientes para dark mode */
+        --gradient-primary: linear-gradient(
+            135deg,
+            hsl(var(--primary)),
+            hsl(var(--primary-glow))
+        );
+        --gradient-subtle: linear-gradient(
+            135deg,
+            hsl(210 25% 8%),
+            hsl(210 20% 15%)
+        );
+        --gradient-card: linear-gradient(
+            145deg,
+            hsl(210 25% 12%),
+            hsl(210 20% 18%)
+        );
+        --gradient-sidebar: linear-gradient(
+            180deg,
+            hsl(210 25% 10%),
+            hsl(210 20% 15%)
+        );
 
-    /* Sombras para dark mode */
-    --shadow-soft: 0 4px 6px -1px hsl(var(--primary) / 0.2);
-    --shadow-glow: 0 10px 40px -10px hsl(var(--primary) / 0.4);
-    --shadow-card: 0 4px 20px -4px hsl(0 0% 0% / 0.3);
+        /* Sombras para dark mode */
+        --shadow-soft: 0 4px 6px -1px hsl(var(--primary) / 0.2);
+        --shadow-glow: 0 10px 40px -10px hsl(var(--primary) / 0.4);
+        --shadow-card: 0 4px 20px -4px hsl(0 0% 0% / 0.3);
 
-    --sidebar-background: 210 25% 10%;
-    --sidebar-foreground: 210 15% 85%;
-    --sidebar-primary: 210 90% 50%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 210 20% 18%;
-    --sidebar-accent-foreground: 210 15% 85%;
-    --sidebar-border: 210 15% 25%;
-    --sidebar-ring: 210 90% 50%;
-  }
+        --sidebar-background: 210 25% 10%;
+        --sidebar-foreground: 210 15% 85%;
+        --sidebar-primary: 210 90% 50%;
+        --sidebar-primary-foreground: 0 0% 100%;
+        --sidebar-accent: 210 20% 18%;
+        --sidebar-accent-foreground: 210 15% 85%;
+        --sidebar-border: 210 15% 25%;
+        --sidebar-ring: 210 90% 50%;
+    }
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
+    * {
+        @apply border-border;
+    }
 
-  body {
-    @apply bg-background text-foreground;
-  }
+    body {
+        @apply bg-background text-foreground;
+    }
+}
+
+@layer components {
+    /* Estilos específicos para a logo do JurisBahIA */
+    .logo-container {
+        @apply flex items-center justify-center;
+        transition: var(--transition-smooth);
+    }
+
+    .logo-container:hover {
+        transform: scale(1.05);
+    }
+
+    .logo-image {
+        @apply object-contain;
+        filter: drop-shadow(0 2px 4px hsl(var(--primary) / 0.1));
+    }
+
+    .logo-text-image {
+        @apply object-contain;
+        filter: drop-shadow(0 1px 2px hsl(var(--primary) / 0.15));
+        transition: var(--transition-smooth);
+    }
+
+    .logo-text-image:hover {
+        filter: drop-shadow(0 2px 4px hsl(var(--primary) / 0.25));
+    }
 }
