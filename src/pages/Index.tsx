@@ -144,22 +144,17 @@ const Index = () => {
             <div className="flex items-center gap-4">
               {/* Logo */}
               <div className="flex items-center gap-3">
-                <div className="logo-container w-10 h-10 rounded-lg bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20">
+                <div className="logo-container w-10 h-10 rounded-lg ">
                   <img
-                    src="/logo1.png"
-                    alt="JurisBahIA"
+                    src="/chatbot.png"
+                    alt="CIMAGPT"
                     className="logo-image w-8 h-8"
                   />
                 </div>
                 <div className="flex flex-col items-start">
-                  <img
-                    src="/logo2.png"
-                    alt="JurisBahIA"
-
-                    className="logo-text-image h-4 mb-1"
-                  />
+                  <span className="text-xl font-semibold text-gray-800">CIMAGPT</span>
                   <Badge variant={llamaConnected ? "default" : "secondary"} className="text-xs w-fit">
-                    {llamaConnected ? 'Llama 3 Conectado' : 'Modo Demonstração'}
+                    {llamaConnected ? 'Sistema Fieb conectado' : 'Modo de demonstração'}
                   </Badge>
                 </div>
               </div>
@@ -185,24 +180,26 @@ const Index = () => {
             <div className="flex-1 flex flex-col items-center justify-center p-8">
               <div className="text-center max-w-2xl">
                 <div className="flex items-center justify-center gap-3 mb-6">
-                  <div className="logo-container w-20 h-20 rounded-full bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 shadow-lg">
+                  {/* <div className="logo-container w-20 h-20 rounded-full bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 shadow-lg">
                     <img
-                      src="/logo1.png"
-                      alt="JurisBahIA"
+                      src="/cimatec.png"
+                      alt="CIMAGPT"
                       className="logo-image w-16 h-16"
                     />
-                  </div>
+                  </div> */}
                 </div>
                 <div className="flex flex-col items-center gap-4 mb-6">
                   <img
-                    src="/logo2.png"
-                    alt="JurisBahIA"
+                    src="/cimatec.png"
+                    alt="CIMAGPT"
                     className="logo-text-image h-12"
                   />
 
                 </div>
                 <p className="text-lg text-muted-foreground mb-8">
-                  Olá! Sou seu assistente de IA especializado em questões jurídicas. Envie PDFs, documentos Word, planilhas Excel ou outros arquivos de texto e eu analisarei o conteúdo para lhe orientar com precisão.
+                  Olá! Bem-vindo ao CIMAGPT.
+
+                  Como posso lhe ajudar
                 </p>
 
                 {!llamaConnected && (

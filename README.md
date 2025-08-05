@@ -1,8 +1,8 @@
-# JurisBahIA
+# CIMAGPT
 
 ## Sobre o Projeto
 
-JurisBahIA é uma aplicação de inteligência artificial para análise de documentos jurídicos, desenvolvida com React, TypeScript e integração com Llama 3 local via Ollama.
+CIMAGPT é uma aplicação de inteligência artificial para análise de documentos jurídicos, desenvolvida com React, TypeScript e integração com Llama 3 local via Ollama.
 
 ## Funcionalidades
 
@@ -58,7 +58,7 @@ ollama run llama3.2:3b
 1. Acesse a aplicação em `http://localhost:8080`
 2. Faça upload de um arquivo PDF
 3. Faça perguntas sobre o documento
-4. O JurisBahIA manterá o contexto da conversa
+4. O CIMAGPT manterá o contexto da conversa
 
 ## Estrutura do Projeto
 

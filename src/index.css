@@ -2,165 +2,161 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Design system para app de transcrição PDF com Llama 3 
-Cores modernas com gradientes elegantes. All colors MUST be HSL.
-*/
-
 @layer base {
     :root {
-        /* Cores inspiradas no Cimatec com fundo azul suave */
-        --background: 210 40% 95%;
-        --foreground: 210 20% 15%;
+        /* Cores convertidas para HSL */
+        --primary-blue: 205 100% 33%; /* #005EA8 */
+        --primary-dark-blue: 205 100% 24%; /* #004278 */
+        --light-blue: 205 100% 97%; /* #EEF8FF */
+
+        /* Sistema de cores principal */
+        --background: var(--light-blue);
+        --foreground: 205 50% 10%;
 
         --card: 0 0% 100%;
-        --card-foreground: 210 20% 15%;
+        --card-foreground: 205 50% 10%;
 
         --popover: 0 0% 100%;
-        --popover-foreground: 210 20% 15%;
+        --popover-foreground: 205 50% 10%;
 
-        /* Primary usando o azul do Cimatec */
-        --primary: 210 90% 40%;
-        --primary-foreground: 0 0% 98%;
-        --primary-glow: 210 100% 70%;
+        --primary: var(--primary-blue);
+        --primary-foreground: 0 0% 100%;
+        --primary-glow: 205 100% 70%;
 
-        --secondary: 210 30% 92%;
-        --secondary-foreground: 210 20% 15%;
+        --secondary: 205 30% 90%;
+        --secondary-foreground: 205 50% 15%;
 
-        --muted: 210 30% 92%;
-        --muted-foreground: 210 15% 50%;
+        --muted: 205 20% 95%;
+        --muted-foreground: 205 15% 45%;
 
-        --accent: 210 90% 95%;
-        --accent-foreground: 210 90% 20%;
+        --accent: var(--primary-dark-blue);
+        --accent-foreground: 0 0% 100%;
 
         --success: 142 71% 45%;
-        --success-foreground: 0 0% 98%;
+        --success-foreground: 0 0% 100%;
 
         --warning: 38 92% 50%;
-        --warning-foreground: 0 0% 98%;
+        --warning-foreground: 0 0% 100%;
 
         --destructive: 0 84% 60%;
-        --destructive-foreground: 0 0% 98%;
+        --destructive-foreground: 0 0% 100%;
 
-        --border: 210 20% 85%;
-        --input: 210 20% 85%;
-        --ring: 210 90% 40%;
+        --border: 205 20% 85%;
+        --input: 205 20% 85%;
+        --ring: var(--primary-blue);
 
         --radius: 0.75rem;
 
-        /* Gradientes com tons azuis do Cimatec */
+        /* Gradientes */
         --gradient-primary: linear-gradient(
             135deg,
-            hsl(var(--primary)),
-            hsl(var(--primary-glow))
+            hsl(var(--primary-blue)),
+            hsl(var(--primary-dark-blue))
         );
         --gradient-subtle: linear-gradient(
             135deg,
-            hsl(210 40% 98%),
-            hsl(210 30% 94%)
+            hsl(var(--light-blue)),
+            hsl(205 100% 95%)
         );
         --gradient-card: linear-gradient(
             145deg,
             hsl(0 0% 100%),
-            hsl(210 20% 98%)
+            hsl(205 100% 98%)
         );
         --gradient-sidebar: linear-gradient(
             180deg,
             hsl(0 0% 100%),
-            hsl(210 15% 97%)
+            hsl(205 100% 97%)
         );
 
-        /* Sombras elegantes */
-        --shadow-soft: 0 4px 6px -1px hsl(var(--primary) / 0.1);
-        --shadow-glow: 0 10px 40px -10px hsl(var(--primary) / 0.3);
-        --shadow-card: 0 4px 20px -4px hsl(210 15% 50% / 0.1);
+        /* Sombras */
+        --shadow-soft: 0 4px 6px -1px hsl(var(--primary-blue) / 0.1);
+        --shadow-glow: 0 10px 40px -10px hsl(var(--primary-blue) / 0.2);
+        --shadow-card: 0 4px 20px -4px hsl(205 15% 50% / 0.1);
 
-        /* Animações suaves */
+        /* Transições */
         --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         --transition-spring: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 
-        /* Sidebar com tons do Cimatec */
+        /* Sidebar */
         --sidebar-background: 0 0% 100%;
-        --sidebar-foreground: 210 20% 25%;
-        --sidebar-primary: 210 90% 40%;
-        --sidebar-primary-foreground: 0 0% 98%;
-        --sidebar-accent: 210 30% 95%;
-        --sidebar-accent-foreground: 210 20% 25%;
-        --sidebar-border: 210 20% 90%;
-        --sidebar-ring: 210 90% 40%;
+        --sidebar-foreground: 205 50% 15%;
+        --sidebar-primary: var(--primary-blue);
+        --sidebar-primary-foreground: 0 0% 100%;
+        --sidebar-accent: 205 100% 97%;
+        --sidebar-accent-foreground: 205 50% 15%;
+        --sidebar-border: 205 20% 90%;
+        --sidebar-ring: var(--primary-blue);
     }
 
     .dark {
-        /* Dark mode com tons azuis do Cimatec */
-        --background: 210 25% 8%;
-        --foreground: 0 0% 98%;
+        /* Dark mode */
+        --background: 205 30% 8%;
+        --foreground: 205 30% 95%;
 
-        --card: 210 25% 12%;
-        --card-foreground: 0 0% 98%;
+        --card: 205 30% 10%;
+        --card-foreground: 205 30% 95%;
 
-        --popover: 210 25% 12%;
-        --popover-foreground: 0 0% 98%;
+        --popover: 205 30% 10%;
+        --popover-foreground: 205 30% 95%;
 
-        --primary: 210 90% 50%;
-        --primary-foreground: 0 0% 98%;
-        --primary-glow: 210 100% 70%;
+        --primary: 205 100% 45%;
+        --primary-foreground: 0 0% 100%;
+        --primary-glow: 205 100% 60%;
 
-        --secondary: 210 20% 20%;
-        --secondary-foreground: 0 0% 98%;
+        --secondary: 205 25% 15%;
+        --secondary-foreground: 205 30% 95%;
 
-        --muted: 210 20% 20%;
-        --muted-foreground: 210 10% 70%;
+        --muted: 205 25% 20%;
+        --muted-foreground: 205 15% 70%;
 
-        --accent: 210 90% 20%;
-        --accent-foreground: 0 0% 98%;
+        --accent: var(--primary-dark-blue);
+        --accent-foreground: 0 0% 100%;
 
-        --success: 142 71% 45%;
-        --success-foreground: 0 0% 98%;
+        --border: 205 20% 25%;
+        --input: 205 20% 25%;
+        --ring: 205 100% 45%;
 
-        --warning: 38 92% 50%;
-        --warning-foreground: 0 0% 98%;
-
-        --destructive: 0 84% 60%;
-        --destructive-foreground: 0 0% 98%;
-
-        --border: 210 15% 25%;
-        --input: 210 15% 25%;
-        --ring: 210 90% 50%;
-
-        /* Gradientes para dark mode */
+        /* Gradientes dark mode */
         --gradient-primary: linear-gradient(
             135deg,
-            hsl(var(--primary)),
-            hsl(var(--primary-glow))
+            hsl(205 100% 35%),
+            hsl(205 100% 25%)
         );
         --gradient-subtle: linear-gradient(
             135deg,
-            hsl(210 25% 8%),
-            hsl(210 20% 15%)
+            hsl(205 30% 8%),
+            hsl(205 30% 12%)
         );
         --gradient-card: linear-gradient(
             145deg,
-            hsl(210 25% 12%),
-            hsl(210 20% 18%)
+            hsl(205 30% 10%),
+            hsl(205 30% 15%)
         );
         --gradient-sidebar: linear-gradient(
             180deg,
-            hsl(210 25% 10%),
-            hsl(210 20% 15%)
+            hsl(205 30% 8%),
+            hsl(205 30% 12%)
         );
 
-        /* Sombras para dark mode */
-        --shadow-soft: 0 4px 6px -1px hsl(var(--primary) / 0.2);
-        --shadow-glow: 0 10px 40px -10px hsl(var(--primary) / 0.4);
+        /* Sombras dark mode */
+        --shadow-soft: 0 4px 6px -1px hsl(205 100% 35% / 0.2);
+        --shadow-glow: 0 10px 40px -10px hsl(205 100% 35% / 0.3);
         --shadow-card: 0 4px 20px -4px hsl(0 0% 0% / 0.3);
 
-        --sidebar-background: 210 25% 10%;
-        --sidebar-foreground: 210 15% 85%;
-        --sidebar-primary: 210 90% 50%;
+        --sidebar-background: 205 30% 10%;
+        --sidebar-foreground: 205 30% 90%;
+        --sidebar-primary: 205 100% 45%;
         --sidebar-primary-foreground: 0 0% 100%;
-        --sidebar-accent: 210 20% 18%;
-        --sidebar-accent-foreground: 210 15% 85%;
-        --sidebar-border: 210 15% 25%;
-        --sidebar-ring: 210 90% 50%;
+        --sidebar-accent: 205 25% 15%;
+        --sidebar-accent-foreground: 205 30% 90%;
+        --sidebar-border: 205 20% 25%;
+        --sidebar-ring: 205 100% 45%;
+    }
+
+    /* Configuração da fonte Ubuntu */
+    body {
+        font-family: "Ubuntu", system-ui, -apple-system, sans-serif;
     }
 }
 
@@ -171,32 +167,35 @@ Cores modernas com gradientes elegantes. All colors MUST be HSL.
 
     body {
         @apply bg-background text-foreground;
+        font-feature-settings: "kern", "liga", "clig", "calt";
     }
 }
 
 @layer components {
-    /* Estilos específicos para a logo do JurisBahIA */
-    .logo-container {
-        @apply flex items-center justify-center;
-        transition: var(--transition-smooth);
+    /* Componentes personalizados */
+    .btn-primary {
+        @apply bg-primary text-primary-foreground px-4 py-2 rounded-md font-medium;
+        @apply hover:bg-primary/90 transition-colors;
+        @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
     }
 
-    .logo-container:hover {
-        transform: scale(1.05);
+    .card {
+        @apply bg-card text-card-foreground rounded-lg shadow-card;
+        @apply transition-all duration-300 hover:shadow-glow;
     }
 
-    .logo-image {
-        @apply object-contain;
-        filter: drop-shadow(0 2px 4px hsl(var(--primary) / 0.1));
+    /* Efeito de glow para elementos interativos */
+    .glow-effect {
+        @apply relative overflow-hidden;
     }
 
-    .logo-text-image {
-        @apply object-contain;
-        filter: drop-shadow(0 1px 2px hsl(var(--primary) / 0.15));
-        transition: var(--transition-smooth);
+    .glow-effect::after {
+        content: "";
+        @apply absolute inset-0 bg-primary-glow opacity-0;
+        transition: opacity 0.3s ease;
     }
 
-    .logo-text-image:hover {
-        filter: drop-shadow(0 2px 4px hsl(var(--primary) / 0.25));
+    .glow-effect:hover::after {
+        @apply opacity-20;
     }
 }
