@@ -4,7 +4,7 @@ import { PublicClientApplication, AccountInfo, AuthenticationResult } from '@azu
 export const msalConfig = {
   auth: {
     clientId: "51ea3bb4-2c6a-4b50-b390-c6ab992f8690",
-    authority: "https://login.microsoftonline.com/d7825ede-f604-456b-97d0-eb20fe9bfb6c",
+    authority: "https://login.microsoftonline.com/common", // ← Multi-tenant!
     redirectUri: "http://localhost:8080",
   },
   cache: {
@@ -27,7 +27,9 @@ interface AuthContextType {
   login: () => Promise<void>;
   logout: () => Promise<void>;
   isLoading: boolean;
+  authError: string | null;
 }
+
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -43,15 +45,30 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState<AccountInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  // Domínios permitidos
+  const allowedDomains = ['fieb.org.br'];
+
+  // Função para verificar o domínio do email
+  const isAllowedDomain = (email: string): boolean => {
+    const domain = email.split('@')[1];
+    return allowedDomains.includes(domain);
+  };
 
   useEffect(() => {
     const initializeAuth = async () => {
       try {
         await initializeMsal();
         const accounts = msalInstance.getAllAccounts();
+
         if (accounts.length > 0) {
-          setIsAuthenticated(true);
-          setUser(accounts[0]);
+          if (isAllowedDomain(accounts[0].username)) {
+            setIsAuthenticated(true);
+            setUser(accounts[0]);
+          } else {
+            await msalInstance.logout();
+          }
         }
       } catch (error) {
         console.error('Initialization error:', error);
@@ -70,10 +87,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
 
       const authResult = await msalInstance.loginPopup(loginRequest);
-      setIsAuthenticated(true);
-      setUser(authResult.account);
+
+      // Verifica o domínio do email
+      if (isAllowedDomain(authResult.account.username)) {
+        setIsAuthenticated(true);
+        setUser(authResult.account);
+        setAuthError(null);
+      } else {
+        await msalInstance.logout();
+        setAuthError('Apenas contas @fieb.org.br  são permitidas');
+        setIsAuthenticated(false);
+        setUser(null);
+      }
     } catch (error) {
       console.error('Login error:', error);
+      setAuthError('Erro durante o login');
       throw error;
     }
   };
@@ -81,20 +109,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const logout = async () => {
     try {
       await msalInstance.logoutRedirect({
-        onRedirectNavigate: () => {
-          // Impede a navegação para a página de logout da Microsoft
-          return false;
-        }
+        onRedirectNavigate: () => false
       });
       setIsAuthenticated(false);
       setUser(null);
+      setAuthError(null);
     } catch (error) {
       console.error('Logout error:', error);
     }
   };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, user, login, logout, isLoading }}>
+    <AuthContext.Provider value={{
+      isAuthenticated,
+      user,
+      login,
+      logout,
+      isLoading,
+      authError
+    }}>
       {children}
     </AuthContext.Provider>
   );

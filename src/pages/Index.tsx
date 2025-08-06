@@ -194,9 +194,12 @@ const Index = () => {
 
             <div className="ml-auto flex items-center gap-4">
               <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">
-                  {user?.name}
-                </span>
+                <div className="flex flex-col items-end">
+                  <span className="text-sm font-medium">{user?.name}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {user?.username} {/* Isso exibirá o email */}
+                  </span>
+                </div>
                 <Button
                   variant="outline"
                   size="sm"
