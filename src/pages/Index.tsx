@@ -10,6 +10,8 @@ import { llamaService } from '@/services/llamaService';
 import { fileService } from '@/services/fileService';
 import { useToast } from '@/hooks/use-toast';
 import { Sparkles, Settings } from 'lucide-react';
+import { useAuth } from '../auth/authProvider';
+import LoadingSpinner from '@/components/loading-spinner';
 
 interface Message {
   id: string;
@@ -20,6 +22,7 @@ interface Message {
 }
 
 const Index = () => {
+  const { isAuthenticated, user, login, logout, isLoading: authLoading } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -30,8 +33,10 @@ const Index = () => {
   const pdfService = new PDFService();
 
   React.useEffect(() => {
-    checkLlamaConnection();
-  }, []);
+    if (isAuthenticated) {
+      checkLlamaConnection();
+    }
+  }, [isAuthenticated]);
 
   const checkLlamaConnection = async () => {
     const connected = await llamaService.checkConnection();
@@ -40,7 +45,6 @@ const Index = () => {
 
   const handleFileUpload = async (file: File) => {
     setUploadedFile(file);
-
     toast({
       title: "Arquivo anexado!",
       description: `${file.name} está pronto para ser processado junto com sua próxima mensagem.`,
@@ -63,9 +67,7 @@ const Index = () => {
     setIsLoading(true);
 
     try {
-      // Se há arquivo anexado, processar e definir contexto
       if (uploadedFile) {
-        // Verificar se o arquivo é suportado
         if (!fileService.isSupportedFile(uploadedFile)) {
           toast({
             variant: "destructive",
@@ -77,16 +79,12 @@ const Index = () => {
 
         const fileInfo = fileService.detectFileType(uploadedFile);
 
-        // Para PDFs, tentar extrair texto
         if (fileInfo.category === 'pdf') {
           try {
             const extractedText = await pdfService.extractText(uploadedFile);
             const formattedText = pdfService.formatText(extractedText);
-
-            // Combinar contexto do arquivo com texto extraído
             const fileContext = fileService.generateFileContext(uploadedFile);
             const fullContext = `${fileContext}\n\n**TEXTO EXTRAÍDO:**\n${formattedText}`;
-
             llamaService.setDocumentContext(fullContext);
           } catch (pdfError) {
             const fileContext = fileService.generateFileContext(uploadedFile);
@@ -94,7 +92,6 @@ const Index = () => {
             llamaService.setDocumentContext(errorContext);
           }
         } else {
-          // Para outros tipos de arquivo, usar contexto gerado
           const fileContext = fileService.generateFileContext(uploadedFile);
           llamaService.setDocumentContext(fileContext);
         }
@@ -126,7 +123,6 @@ const Index = () => {
     setMessages([]);
     setInputValue('');
     setUploadedFile(null);
-    // Limpar o contexto da conversa no serviço
     llamaService.clearConversation();
   };
 
@@ -134,17 +130,46 @@ const Index = () => {
     setUploadedFile(null);
   };
 
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <LoadingSpinner />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-subtle">
+        <Card className="p-8 max-w-md w-full text-center">
+          <div className="mb-6">
+            <img src="/cimatec.png" alt="CIMAGPT" className="mx-auto h-16" />
+          </div>
+          <h1 className="text-2xl font-bold mb-4">Bem-vindo ao CIMAGPT</h1>
+          <p className="text-muted-foreground mb-6">
+            Por favor, faça login para acessar o sistema de IA.
+          </p>
+          <Button onClick={login} className="w-full" size="lg">
+            <img
+              src="/microsoft-logo.svg"
+              alt="Microsoft"
+              className="h-4 mr-2"
+            />
+            Entrar com Microsoft
+          </Button>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-subtle flex">
-      {/* Main Content */}
       <div className="flex-1 flex flex-col">
-        {/* Header */}
         <header className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
           <div className="flex h-16 items-center px-6">
             <div className="flex items-center gap-4">
-              {/* Logo */}
               <div className="flex items-center gap-3">
-                <div className="logo-container w-10 h-10 rounded-lg ">
+                <div className="logo-container w-10 h-10 rounded-lg">
                   <img
                     src="/chatbot.png"
                     alt="CIMAGPT"
@@ -152,15 +177,34 @@ const Index = () => {
                   />
                 </div>
                 <div className="flex flex-col items-start">
-                  <span className="text-xl font-semibold text-gray-800">CIMAGPT</span>
-                  <Badge variant={llamaConnected ? "default" : "secondary"} className="text-xs w-fit">
+                  <img
+                    src="/cimagpt.png"
+                    alt="CIMAGPT Logo"
+                    className="h-4 w-auto"
+                  />
+                  <Badge
+                    variant={llamaConnected ? "default" : "secondary"}
+                    className="text-xs w-fit mt-1"
+                  >
                     {llamaConnected ? 'Sistema Fieb conectado' : 'Modo de demonstração'}
                   </Badge>
                 </div>
               </div>
             </div>
 
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-muted-foreground">
+                  {user?.name}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={logout}
+                >
+                  Sair
+                </Button>
+              </div>
               <Button
                 variant="ghost"
                 size="sm"
@@ -173,35 +217,20 @@ const Index = () => {
           </div>
         </header>
 
-        {/* Chat Area */}
         <div className="flex-1 flex flex-col">
           {messages.length === 0 ? (
-            // Welcome Screen
             <div className="flex-1 flex flex-col items-center justify-center p-8">
               <div className="text-center max-w-2xl">
-                <div className="flex items-center justify-center gap-3 mb-6">
-                  {/* <div className="logo-container w-20 h-20 rounded-full bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 shadow-lg">
-                    <img
-                      src="/cimatec.png"
-                      alt="CIMAGPT"
-                      className="logo-image w-16 h-16"
-                    />
-                  </div> */}
-                </div>
                 <div className="flex flex-col items-center gap-4 mb-6">
                   <img
                     src="/cimatec.png"
                     alt="CIMAGPT"
                     className="logo-text-image h-12"
                   />
-
                 </div>
                 <p className="text-lg text-muted-foreground mb-8">
-                  Olá! Bem-vindo ao CIMAGPT.
-
-                  Como posso lhe ajudar
+                  Olá! Bem-vindo ao CIMAGPT. Como posso lhe ajudar?
                 </p>
-
                 {!llamaConnected && (
                   <Card className="p-4 bg-warning/5 border-warning/20 mb-6">
                     <p className="text-sm text-warning-foreground">
@@ -212,7 +241,6 @@ const Index = () => {
               </div>
             </div>
           ) : (
-            // Messages
             <ScrollArea className="flex-1">
               <div className="max-w-4xl mx-auto">
                 {messages.map((message) => (
@@ -236,7 +264,6 @@ const Index = () => {
             </ScrollArea>
           )}
 
-          {/* Input Area */}
           <div className="border-t border-border bg-background p-4">
             <ChatInput
               value={inputValue}
