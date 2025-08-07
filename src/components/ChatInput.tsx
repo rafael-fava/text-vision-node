@@ -9,9 +9,12 @@ import {
   Image as ImageIcon,
   Paperclip,
   Mic,
-  X
+  X,
+  Zap,
+  Rocket
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 interface ChatInputProps {
   value: string;
@@ -21,6 +24,7 @@ interface ChatInputProps {
   isLoading?: boolean;
   uploadedFile?: File | null;
   onRemoveFile?: () => void;
+  aiModel?: 'light' | 'pro'; // Nova propriedade
 }
 
 export const ChatInput = ({
@@ -30,7 +34,8 @@ export const ChatInput = ({
   onFileUpload,
   isLoading = false,
   uploadedFile,
-  onRemoveFile
+  onRemoveFile,
+  aiModel = 'light' // Valor padrão
 }: ChatInputProps) => {
   const [showAttachMenu, setShowAttachMenu] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -57,7 +62,6 @@ export const ChatInput = ({
     if (file) {
       onFileUpload(file);
     }
-    // Reset input
     e.target.value = '';
   };
 
@@ -124,15 +128,6 @@ export const ChatInput = ({
                     <FileText className="h-4 w-4 text-red-500" />
                     Anexar PDF
                   </Button>
-                  {/* <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleFileSelect('image/*')}
-                    className="w-full justify-start gap-2"
-                  >
-                    <ImageIcon className="h-4 w-4 text-green-500" />
-                    Anexar Imagem
-                  </Button> */}
                   <Button
                     variant="ghost"
                     size="sm"
@@ -152,7 +147,6 @@ export const ChatInput = ({
               value={value}
               onChange={(e) => {
                 onChange(e.target.value);
-                // Auto-resize
                 const textarea = e.target as HTMLTextAreaElement;
                 textarea.style.height = 'auto';
                 textarea.style.height = Math.min(textarea.scrollHeight, 128) + 'px';
@@ -162,6 +156,20 @@ export const ChatInput = ({
               className="min-h-[48px] max-h-32 resize-none border-0 focus-visible:ring-0 bg-transparent px-3 py-3 overflow-hidden"
               rows={1}
             />
+
+            {/* Indicador do modelo na parte inferior direita do textarea */}
+            <div className="absolute bottom-1 right-1">
+              <Badge variant="outline" className="h-5 text-xs px-1.5">
+                <div className="flex items-center gap-1">
+                  {aiModel === 'light' ? (
+                    <Zap className="h-3 w-3 text-yellow-500" />
+                  ) : (
+                    <Rocket className="h-3 w-3 text-purple-500" />
+                  )}
+                  <span>{aiModel === 'light' ? 'Light' : 'Pro'}</span>
+                </div>
+              </Badge>
+            </div>
           </div>
 
           <div className="flex items-end gap-2">

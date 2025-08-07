@@ -5,7 +5,7 @@
 @layer base {
     :root {
         /* Cores convertidas para HSL */
-        --primary-blue: 205 100% 33%; /* #005EA8 */
+        --primary-blue: #f2f5f9; /* #005EA8 */
         --primary-dark-blue: 205 100% 24%; /* #004278 */
         --light-blue: 205 100% 97%; /* #EEF8FF */
 

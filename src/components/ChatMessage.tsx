@@ -1,8 +1,9 @@
+// ChatMessage.tsx
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Bot, User, Copy, Download, FileText, Image as ImageIcon } from 'lucide-react';
+import { User, Copy, Download, FileText, Zap, Rocket, Image as ImageIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ChatMessageProps {
@@ -11,9 +12,17 @@ interface ChatMessageProps {
   timestamp?: Date;
   file?: File;
   isTyping?: boolean;
+  aiModel?: 'light' | 'pro';
 }
 
-export const ChatMessage = ({ role, content, timestamp, file, isTyping }: ChatMessageProps) => {
+export const ChatMessage = ({
+  role,
+  content,
+  timestamp,
+  file,
+  isTyping = false,
+  aiModel = 'light'
+}: ChatMessageProps) => {
   const handleCopy = () => {
     navigator.clipboard.writeText(content);
   };
@@ -45,8 +54,12 @@ export const ChatMessage = ({ role, content, timestamp, file, isTyping }: ChatMe
     )}>
       <div className="flex-shrink-0">
         {role === 'assistant' ? (
-          <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-            <Bot className="h-4 w-4 text-primary-foreground" />
+          <div className="w-10 h-10 rounded-full flex items-center justify-center">
+            <img
+              src="/cimarobot.png"
+              alt="CIMARobot"
+              className="w-8 h-8 object-contain"
+            />
           </div>
         ) : (
           <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center">
@@ -55,21 +68,35 @@ export const ChatMessage = ({ role, content, timestamp, file, isTyping }: ChatMe
         )}
       </div>
 
+      {/* Resto do componente permanece igual */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-2">
           <span className="font-medium text-sm">
-            {role === 'assistant' ? 'AI Assistant' : 'Você'}
+            {role === 'assistant' ? 'CIMARobot' : 'Você'}
           </span>
+          {aiModel && role === 'assistant' && (
+            <Badge variant="outline" className="h-5 text-xs px-1.5">
+              <div className="flex items-center gap-1">
+                {aiModel === 'light' ? (
+                  <Zap className="h-3 w-3 text-yellow-500" />
+                ) : (
+                  <Rocket className="h-3 w-3 text-purple-500" />
+                )}
+                <span>{aiModel === 'light' ? 'Light' : 'Pro'}</span>
+              </div>
+            </Badge>
+          )}
           {timestamp && (
             <span className="text-xs text-muted-foreground">
-              {timestamp.toLocaleTimeString('pt-BR', { 
-                hour: '2-digit', 
-                minute: '2-digit' 
+              {timestamp.toLocaleTimeString('pt-BR', {
+                hour: '2-digit',
+                minute: '2-digit'
               })}
             </span>
           )}
         </div>
 
+        {/* Restante do código permanece igual */}
         {file && (
           <Card className="mb-3 p-3 bg-card border-input max-w-sm">
             <div className="flex items-center gap-2">

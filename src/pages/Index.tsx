@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Button, } from '@/components/ui/button';
+import { Badge, } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ChatInput } from '@/components/ChatInput';
 import { ChatMessage } from '@/components/ChatMessage';
@@ -9,9 +9,17 @@ import { PDFService } from '@/services/pdfService';
 import { llamaService } from '@/services/llamaService';
 import { fileService } from '@/services/fileService';
 import { useToast } from '@/hooks/use-toast';
-import { Sparkles, Settings } from 'lucide-react';
+import { Sparkles, Settings, Zap, Rocket, ChevronDown } from 'lucide-react';
 import { useAuth } from '../auth/authProvider';
 import LoadingSpinner from '@/components/loading-spinner';
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 interface Message {
   id: string;
@@ -21,6 +29,8 @@ interface Message {
   file?: File;
 }
 
+type AIModel = 'light' | 'pro';
+
 const Index = () => {
   const { isAuthenticated, user, login, logout, isLoading: authLoading } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
@@ -28,6 +38,8 @@ const Index = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [llamaConnected, setLlamaConnected] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [aiModel, setAiModel] = useState<AIModel>('light');
+  const [isModelChanging, setIsModelChanging] = useState(false);
 
   const { toast } = useToast();
   const pdfService = new PDFService();
@@ -41,6 +53,29 @@ const Index = () => {
   const checkLlamaConnection = async () => {
     const connected = await llamaService.checkConnection();
     setLlamaConnected(connected);
+  };
+
+  const handleModelChange = async (value: AIModel) => {
+    if (value === aiModel) return;
+
+    setIsModelChanging(true);
+    try {
+      setAiModel(value);
+      toast({
+        title: `Modelo alterado para ${value === 'light' ? 'Light' : 'Pro'}`,
+        description: value === 'light'
+          ? 'Usando modelo rápido para tarefas cotidianas'
+          : 'Usando modelo avançado para análises complexas',
+      });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Não foi possível alterar o modelo",
+      });
+    } finally {
+      setIsModelChanging(false);
+    }
   };
 
   const handleFileUpload = async (file: File) => {
@@ -97,7 +132,7 @@ const Index = () => {
         }
       }
 
-      const response = await llamaService.generateResponse(inputValue);
+      const response = await llamaService.generateResponse(inputValue, aiModel);
 
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
@@ -169,11 +204,11 @@ const Index = () => {
           <div className="flex h-16 items-center px-6">
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-3">
-                <div className="logo-container w-10 h-10 rounded-lg">
+                <div className="logo-container w-20 h-15 ">
                   <img
-                    src="/chatbot.png"
+                    src="/cimarobot.png"
                     alt="CIMAGPT"
-                    className="logo-image w-8 h-8"
+                    className="logo-image w-20 h-15"
                   />
                 </div>
                 <div className="flex flex-col items-start">
@@ -182,12 +217,49 @@ const Index = () => {
                     alt="CIMAGPT Logo"
                     className="h-4 w-auto"
                   />
-                  <Badge
-                    variant={llamaConnected ? "default" : "secondary"}
-                    className="text-xs w-fit mt-1"
-                  >
-                    {llamaConnected ? 'Sistema Fieb conectado' : 'Modo de demonstração'}
-                  </Badge>
+                  <div className="flex gap-2 mt-1">
+                    {llamaConnected ? (
+                      <div className="flex items-center gap-1">
+                        <Select
+                          value={aiModel}
+                          onValueChange={(value: AIModel) => handleModelChange(value)}
+                          disabled={isModelChanging}
+                        >
+                          <SelectTrigger className="h-6 pl-2 pr-7 text-xs w-auto rounded-full hover:bg-primary/90 ">
+                            <div className="flex items-center gap-1 relative pr-4">
+                              {aiModel === 'light' ? (
+                                <Zap className="h-3 w-3 text-yellow-300" />
+                              ) : (
+                                <Rocket className="h-3 w-3 text-purple-300" />
+                              )}
+                              <span className="truncate">
+                                CIMAGPT {aiModel === 'light' ? 'Light' : 'Pro'}
+                              </span>
+                              {/* <ChevronDown className="h-3 w-3 absolute right-[20px] opacity-80" /> */}
+                            </div>
+                          </SelectTrigger>
+                          <SelectContent className="min-w-0 w-auto">
+                            <SelectItem value="light" className="text-xs pl-2 pr-4">
+                              <div className="flex items-center gap-2 w-full">
+                                <Zap className="h-3 w-3 text-yellow-500" />
+                                <span>CIMAGPT Light</span>
+                              </div>
+                            </SelectItem>
+                            <SelectItem value="pro" className="text-xs pl-2 pr-4">
+                              <div className="flex items-center gap-2 w-full">
+                                <Rocket className="h-3 w-3 text-purple-500" />
+                                <span>CIMAGPT Pro</span>
+                              </div>
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    ) : (
+                      <Badge variant="secondary" className="text-xs">
+                        Modo de demonstração
+                      </Badge>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -197,7 +269,7 @@ const Index = () => {
                 <div className="flex flex-col items-end">
                   <span className="text-sm font-medium">{user?.name}</span>
                   <span className="text-xs text-muted-foreground">
-                    {user?.username} {/* Isso exibirá o email */}
+                    {user?.username}
                   </span>
                 </div>
                 <Button
@@ -241,6 +313,41 @@ const Index = () => {
                     </p>
                   </Card>
                 )}
+
+                {llamaConnected && (
+                  <div className="grid grid-cols-2 gap-4 mt-8 w-full max-w-md mx-auto">
+                    <Card
+                      className={`p-4 cursor-pointer transition-all ${aiModel === 'light' ? 'bg-background border-primary' : 'bg-transparent border-transparent hover:bg-accent/50'}`}
+                      onClick={() => handleModelChange('light')}
+                    >
+                      <div className="flex flex-col items-center gap-2">
+                        <Zap className="h-6 w-6 text-yellow-500" />
+                        <h3 className="font-medium">CIMAGPT Light</h3>
+                        <p className="text-sm text-muted-foreground">
+                          Modelo rápido ideal para emails, respostas curtas e tarefas do dia a dia.
+                        </p>
+                        <Badge variant="secondary" className="mt-2">
+                          Velocidade priorizada
+                        </Badge>
+                      </div>
+                    </Card>
+                    <Card
+                      className={`p-4 cursor-pointer transition-all ${aiModel === 'pro' ? 'bg-background border-primary' : 'bg-transparent border-transparent hover:bg-accent/50'}`}
+                      onClick={() => handleModelChange('pro')}
+                    >
+                      <div className="flex flex-col items-center gap-2">
+                        <Rocket className="h-6 w-6 text-purple-500" />
+                        <h3 className="font-medium">CIMAGPT Pro</h3>
+                        <p className="text-sm text-muted-foreground">
+                          Modelo avançado para análises complexas, relatórios e tarefas especializadas.
+                        </p>
+                        <Badge variant="secondary" className="mt-2">
+                          Precisão máxima
+                        </Badge>
+                      </div>
+                    </Card>
+                  </div>
+                )}
               </div>
             </div>
           ) : (
@@ -253,6 +360,7 @@ const Index = () => {
                     content={message.content}
                     timestamp={message.timestamp}
                     file={message.file}
+                    aiModel={aiModel}
                   />
                 ))}
                 {isLoading && (
@@ -261,6 +369,7 @@ const Index = () => {
                     content=""
                     timestamp={new Date()}
                     isTyping={true}
+                    aiModel={aiModel}
                   />
                 )}
               </div>
@@ -276,6 +385,7 @@ const Index = () => {
               isLoading={isLoading}
               uploadedFile={uploadedFile}
               onRemoveFile={handleRemoveFile}
+              aiModel={aiModel}
             />
           </div>
         </div>
