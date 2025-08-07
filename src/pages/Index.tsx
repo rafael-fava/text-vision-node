@@ -151,7 +151,7 @@ const Index = () => {
           </p>
           <Button onClick={login} className="w-full" size="lg">
             <img
-              src="/microsoft-logo.svg"
+              src="/microsoft-logo.png"
               alt="Microsoft"
               className="h-4 mr-2"
             />

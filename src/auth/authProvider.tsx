@@ -4,7 +4,7 @@ import { PublicClientApplication, AccountInfo, AuthenticationResult } from '@azu
 export const msalConfig = {
   auth: {
     clientId: "51ea3bb4-2c6a-4b50-b390-c6ab992f8690",
-    authority: "https://login.microsoftonline.com/common", // ← Multi-tenant!
+    authority: "https://login.microsoftonline.com/organizations", // ← Multi-tenant!
     redirectUri: "http://localhost:8080",
   },
   cache: {
