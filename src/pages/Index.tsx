@@ -178,7 +178,7 @@ const Index = () => {
                 </div>
                 <div className="flex flex-col items-start">
                   <img
-                    src="/cimagpt.png"
+                    src="/cimagptlogo.png"
                     alt="CIMAGPT Logo"
                     className="h-4 w-auto"
                   />
