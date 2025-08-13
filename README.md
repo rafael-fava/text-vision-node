@@ -32,7 +32,7 @@ CIMAGPT é uma aplicação de inteligência artificial para análise de document
 git clone <URL_DO_REPOSITORIO>
 
 # Navegue para o diretório do projeto
-cd jurisbah-ai
+cd cimagpt
 
 # Instale as dependências
 npm install
@@ -88,122 +88,112 @@ npm run preview
 
 Este projeto é privado e desenvolvido para uso específico.
 
-Configuração de Domínios FIEB para Autenticação Azure AD
+Passo a Passo para Configuração do Azure AD no Tenant FIEB/FBERT
 
-Opção 1: Verificação via DNS (Recomendada para Administradores de Domínio)
-Instruções para o Administrador de TI da FIEB:
-Por favor, adicione os seguintes registros DNS para verificação dos domínios:
-
-Para fieb.org.br:
-
-Tipo de Registro: TXT
-Nome/Host: @
-Valor: MS=ms50703314
-TTL: 3600
-
-OU (alternativa MX)
-
-Tipo de Registro: MX
-Nome/Host: @
-Valor: ms50703314.msv1.invalid
-Prioridade: 32767
-TTL: 3600
-
-Para fbert.org.br:
-
-Tipo de Registro: TXT
-Nome/Host: @
-Valor: MS=ms42511646
-TTL: 3600
-
-OU (alternativa MX)
-
-Tipo de Registro: MX
-Nome/Host: @
-Valor: ms42511646.msv1.invalid
-Prioridade: 32767
-TTL: 3600
-
-Avisos importantes:
-
-Esses registros devem ser adicionados no painel de DNS do registrador dos domínios (ex: Registro.br, Cloudflare)
-
-A propagação pode levar até 24 horas
-
-Envie confirmação quando concluir
-
-Opção 2: Configuração B2B/Multitenant (Alternativa sem DNS)
-E-mail para o Administrador Azure AD da FIEB:
-
-Assunto: Solicitação de Configuração para Integração com Azure AD
-
-Prezado Administrador,
-
-Para permitir o acesso dos usuários @fieb.org.br e @fbert.org.br ao nosso aplicativo (Client ID: 51ea3bb4-2c6a-4b50-b390-c6ab992f8690), solicitamos uma das seguintes ações:
-
-1. **Consentimento Administrativo Global**:
-
-    - Acesse este link para aprovação automática:
-      [https://login.microsoftonline.com/fieb.org.br/adminconsent?client_id=51ea3bb4-2c6a-4b50-b390-c6ab992f8690&redirect_uri=http://localhost:8080]
-
-2. **Configuração B2B Collaboration**:
-    - No tenant da FIEB, acesse:
-      Azure AD > External Identities > Cross-tenant access settings
-    - Adicione nosso Tenant ID: [d7825ede-f604-456b-97d0-eb20fe9bfb6c]
-    - Habilite "B2B collaboration" para acesso inbound
-
-Esta configuração permitirá que todos os usuários válidos da FIEB acessem nosso sistema sem necessidade de convites individuais.
-
-Atenciosamente,
-[Seu Nome]
-[Seu Contato]
-
-Opção 3: Configuração de B2B Direct Connect
-(Acesso direto sem convites para usuários da FIEB)
-
-Esta opção permite que usuários @fieb.org.br e @fbert.org.br acessem recursos específicos no seu tenant sem serem adicionados como convidados no seu Azure AD. Ideal para integrações temporárias ou acesso a APIs/documentos compartilhados.
+Este guia orientará o administrador do tenant FIEB/FBERT a configurar o registro do aplicativo no Azure AD e fornecer as informações necessárias para integração.
 
 Pré-requisitos
-✔️ Seu Tenant ID: d7825ede-f604-456b-97d0-eb20fe9bfb6c (substitua pelo seu se necessário)
-✔️ Tenant ID da FIEB: d2629842-54c3-41ec-bab5-2adeebe939c3
-✔️ Acesso de administrador em ambos os tenants.
+Acesso administrativo ao Azure AD da FIEB/FBERT
 
-Passo a Passo
+Permissões para registrar aplicativos no Azure AD
 
-1. No Seu Tenant (Configuração Inbound)
-   Acesse:
-   Azure Portal > Azure Active Directory > External Identities > Cross-tenant access settings.
+Passo 1: Acessar o Portal do Azure AD
+Acesse o Portal do Azure
 
-Selecione o tenant da FIEB ou clique em "+ Add organization" e insira o Tenant ID d2629842-54c3-41ec-bab5-2adeebe939c3.
+Faça login com uma conta de administrador do tenant FIEB/FBERT
 
-Na aba B2B Direct Connect:
+Passo 2: Registrar um Novo Aplicativo
+No menu à esquerda, selecione Azure AD
 
-Access status: Allow access
+No painel esquerdo, selecione Registros de aplicativo
 
-Applies to: All users and groups (ou selecione grupos específicos)
+Clique em Novo registro
 
-Ative a opção (se desejado):
+Passo 3: Configurar o Registro do Aplicativo
+Nome: Digite um nome descritivo para o aplicativo (ex: "App FIEB Autenticação")
 
-text
-☑ Automatic redemption  
-(Remove a necessidade de usuários aceitarem convites manualmente)
+Tipos de conta suportados:
 
-Clique em Save.
+Selecione "Contas somente neste diretório organizacional (Somente FIEB - único locatário)"
 
-2. No Tenant da FIEB (Configuração Outbound)
-   Peça ao administrador da FIEB que execute:
+URI de redirecionamento (opcional):
 
-Acesse:
-Azure Portal > Azure Active Directory > External Identities > Cross-tenant access settings.
+Para aplicativos web: https://seusite.com/auth-callback
 
-Adicione seu Tenant ID (d7825ede-f604-456b-97d0-eb20fe9bfb6c).
+Para SPA: http://localhost:3000/auth-callback
 
-Na aba B2B Direct Connect:
+(Substitua pela URL real do seu aplicativo)
 
-Access status: Allow access
+Clique em Registrar
 
-Applies to: All users and groups
+Passo 4: Configurar Autenticação (Opcional)
+No menu à esquerda do aplicativo registrado, selecione Autenticação
 
-Ative a mesma opção de Automatic redemption (caso você tenha ativado no seu lado).
+Adicione URIs de redirecionamento adicionais se necessário
 
-Salve as alterações.
+Marque Tokens de acesso e Tokens de ID em "Concessão implícita e fluxos híbridos" se necessário
+
+Passo 5: Configurar Permissões de API
+No menu à esquerda, selecione Permissões de API
+
+Clique em Adicionar uma permissão
+
+Selecione Microsoft Graph
+
+Adicione as permissões necessárias (geralmente openid, profile, email)
+
+Passo 6: Coletar as Informações Necessárias
+Após o registro, você precisará me fornecer as seguintes informações:
+
+ID do Locatário (Tenant ID):
+
+No painel de visão geral do aplicativo, copie o ID do Diretório (locatário)
+
+ID do Cliente (Client ID):
+
+No painel de visão geral do aplicativo, copie o ID do Aplicativo (cliente)
+
+URI de Redirecionamento:
+
+O mesmo que foi configurado no Passo 3
+
+URI do aplicativo (se aplicável):
+
+No menu à esquerda, selecione Expor uma API
+
+Copie o URI da aplicação (formato: api://{ClientID})
+
+Passo 7: Criar um Segredo do Cliente (Opcional)
+Se o aplicativo precisar de autenticação confidencial:
+
+No menu à esquerda, selecione Certificados e segredos
+
+Clique em Novo segredo do cliente
+
+Adicione uma descrição e selecione o período de expiração
+
+Clique em Adicionar
+
+Copie imediatamente o valor do segredo (não será mostrado novamente)
+
+Informações a Serem Fornecidas
+Por favor, envie as seguintes informações para o desenvolvedor:
+
+Tenant ID (ID do Diretório)
+
+Client ID (ID do Aplicativo)
+
+URI de Redirecionamento configurado
+
+Segredo do Cliente (se aplicável)
+
+Qualquer configuração especial necessária
+
+Observações Importantes
+Mantenha as credenciais em sigilo
+
+O segredo do cliente só é mostrado uma vez - armazene-o com segurança
+
+Para ambientes de produção, considere usar certificados em vez de segredos do cliente
+
+Revise regularmente as permissões concedidas ao aplicativo

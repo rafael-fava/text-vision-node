@@ -56,7 +56,7 @@ export const ChatMessage = ({
         {role === 'assistant' ? (
           <div className="w-10 h-10 rounded-full flex items-center justify-center">
             <img
-              src="/cimarobot.png"
+              src="/cimabot.png"
               alt="CIMARobot"
               className="w-8 h-8 object-contain"
             />

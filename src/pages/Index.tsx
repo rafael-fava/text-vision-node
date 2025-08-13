@@ -200,22 +200,22 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-gradient-subtle flex">
       <div className="flex-1 flex flex-col">
-        <header className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <header className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-[#005ea8]/80">
           <div className="flex h-16 items-center px-6">
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-3">
-                <div className="logo-container w-20 h-15 ">
+                <div className="logo-container w-20 h-15">
                   <img
-                    src="/cimarobot.png"
+                    src="/cimabot.png"
                     alt="CIMAGPT"
-                    className="logo-image w-20 h-15"
+                    className="logo-image w-20 h-15 z-30"
                   />
                 </div>
                 <div className="flex flex-col items-start">
                   <img
                     src="/cimagptlogo.png"
                     alt="CIMAGPT Logo"
-                    className="h-4 w-auto"
+                    className="h-6 w-auto"
                   />
                   <div className="flex gap-2 mt-1">
                     {llamaConnected ? (
@@ -225,7 +225,7 @@ const Index = () => {
                           onValueChange={(value: AIModel) => handleModelChange(value)}
                           disabled={isModelChanging}
                         >
-                          <SelectTrigger className="h-6 pl-2 pr-7 text-xs w-auto rounded-full hover:bg-primary/90 ">
+                          <SelectTrigger className="h-6 pl-2 pr-7 text-xs w-auto rounded-full hover:bg-primary/90">
                             <div className="flex items-center gap-1 relative pr-4">
                               {aiModel === 'light' ? (
                                 <Zap className="h-3 w-3 text-yellow-300" />
@@ -235,7 +235,6 @@ const Index = () => {
                               <span className="truncate">
                                 CIMAGPT {aiModel === 'light' ? 'Light' : 'Pro'}
                               </span>
-                              {/* <ChevronDown className="h-3 w-3 absolute right-[20px] opacity-80" /> */}
                             </div>
                           </SelectTrigger>
                           <SelectContent className="min-w-0 w-auto">
@@ -267,13 +266,13 @@ const Index = () => {
             <div className="ml-auto flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <div className="flex flex-col items-end">
-                  <span className="text-sm font-medium">{user?.name}</span>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-sm font-medium text-white">{user?.name}</span>
+                  <span className="text-xs text-muted-foreground text-white">
                     {user?.username}
                   </span>
                 </div>
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   onClick={logout}
                 >
@@ -286,7 +285,7 @@ const Index = () => {
                 onClick={checkLlamaConnection}
                 className="hover:bg-primary/10 transition-colors"
               >
-                <Settings className="h-4 w-4" />
+                <Settings className="h-4 w-4 text-white" />
               </Button>
             </div>
           </div>
