@@ -184,7 +184,7 @@ const Index = () => {
           <p className="text-muted-foreground mb-6">
             Por favor, faça login para acessar o sistema de IA.
           </p>
-          <Button onClick={login} className="w-full" size="lg">
+          <Button onClick={login} className="w-full bg-slate-500 hover:bg-neutral-400" size="lg">
             <img
               src="/microsoft-logo.png"
               alt="Microsoft"
