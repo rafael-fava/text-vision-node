@@ -10,11 +10,17 @@ import {
   Paperclip,
   Mic,
   X,
-  Zap,
-  Rocket
+  ChevronDown
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+interface ModelInfo {
+  nome_original: string;
+  nome_fantasia: string;
+  descricao: string;
+}
 
 interface ChatInputProps {
   value: string;
@@ -24,7 +30,9 @@ interface ChatInputProps {
   isLoading?: boolean;
   uploadedFile?: File | null;
   onRemoveFile?: () => void;
-  aiModel?: 'light' | 'pro'; // Nova propriedade
+  selectedModel?: string;
+  availableModels?: ModelInfo[];
+  onModelChange?: (modelId: string) => void;
 }
 
 export const ChatInput = ({
@@ -35,7 +43,9 @@ export const ChatInput = ({
   isLoading = false,
   uploadedFile,
   onRemoveFile,
-  aiModel = 'light' // Valor padrão
+  selectedModel,
+  availableModels = [],
+  onModelChange = () => { },
 }: ChatInputProps) => {
   const [showAttachMenu, setShowAttachMenu] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -157,19 +167,40 @@ export const ChatInput = ({
               rows={1}
             />
 
-            {/* Indicador do modelo na parte inferior direita do textarea */}
-            <div className="absolute bottom-1 right-1">
-              <Badge variant="outline" className="h-5 text-xs px-1.5">
-                <div className="flex items-center gap-1">
-                  {aiModel === 'light' ? (
-                    <Zap className="h-3 w-3 text-yellow-500" />
-                  ) : (
-                    <Rocket className="h-3 w-3 text-purple-500" />
-                  )}
-                  <span>{aiModel === 'light' ? 'Light' : 'Pro'}</span>
-                </div>
-              </Badge>
-            </div>
+            {/* Seletor de modelo na parte inferior direita do textarea */}
+            {availableModels.length > 0 && (
+              <div className="absolute bottom-1 right-1">
+                <Select
+                  value={selectedModel}
+                  onValueChange={onModelChange}
+                >
+                  <SelectTrigger className="h-6 pl-2 pr-7 text-xs w-auto rounded-full hover:bg-primary/90">
+                    <div className="flex items-center gap-1 relative pr-4">
+                      <span className="truncate">
+                        {availableModels.find(m => m.nome_original === selectedModel)?.nome_fantasia || 'Modelo'}
+                      </span>
+                      <ChevronDown className="h-3 w-3 opacity-50" />
+                    </div>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableModels.map(model => (
+                      <SelectItem
+                        key={model.nome_original}
+                        value={model.nome_original}
+                        className="text-sm"
+                      >
+                        <div className="flex flex-col">
+                          <span>{model.nome_fantasia}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {model.descricao}
+                          </span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
           </div>
 
           <div className="flex items-end gap-2">

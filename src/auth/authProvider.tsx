@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { PublicClientApplication, AccountInfo, AuthenticationResult } from '@azure/msal-browser';
-import { msalConfig, loginRequest, protectedResources } from './authConfig';
+import { PublicClientApplication, AccountInfo } from '@azure/msal-browser';
+import { msalConfig, loginRequest } from './authConfig';
 import { toast } from '@/hooks/use-toast';
-import { getAuthToken } from '../services/authService'; // Importe a nova função
+import { getAuthToken, loginToBackend, initializeMsal } from '../services/authService';
 
 interface AuthContextType {
   isAuthenticated: boolean;
@@ -11,12 +11,10 @@ interface AuthContextType {
   logout: () => Promise<void>;
   isLoading: boolean;
   authError: string | null;
-  fetchUserData: () => Promise<any>; // Novo método
+  fetchUserData: () => Promise<{ msalAccount: AccountInfo; token: string }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-let msalInstance: PublicClientApplication;
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -24,69 +22,46 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
 
-  // Domínios permitidos
   const allowedDomains = ['fieb.org.br'];
 
-  // Inicializa MSAL
-  const initializeMsal = async () => {
-    if (!msalInstance) {
-      msalInstance = new PublicClientApplication(msalConfig);
-      await msalInstance.initialize();
-    }
-    return msalInstance;
-  };
-
-  // Verifica domínio do email
   const isAllowedDomain = (email: string): boolean => {
     const domain = email.split('@')[1];
     return allowedDomains.includes(domain);
   };
 
-  // Novo: Busca dados do usuário no back-end
-  // Modifique a função fetchUserData
-  // Modifique a função fetchUserData
-  const fetchUserData = async (): Promise<any> => {
+  const fetchUserData = async (): Promise<{ msalAccount: AccountInfo; token: string }> => {
     try {
       const { account, token } = await getAuthToken();
+      const backendToken = await loginToBackend(account.username);
 
-      console.log('Token MSAL adquirido:', token);
+      localStorage.setItem('authToken', backendToken);
+      sessionStorage.setItem('authToken', backendToken);
 
-      // Retorna os dados básicos do MSAL + token
+      console.log('Backend token acquired:', backendToken);
+
       return {
         msalAccount: account,
-        token: token
+        token: backendToken
       };
     } catch (error) {
-      console.error('Erro ao obter token:', error);
+      console.error('Error fetching user data:', error);
       throw error;
     }
   };
 
-  // Efeito de inicialização
   useEffect(() => {
     const initializeAuth = async () => {
       try {
-        await initializeMsal();
-        const accounts = msalInstance.getAllAccounts();
+        const msal = await initializeMsal();
+        const accounts = msal.getAllAccounts();
 
-        if (accounts.length > 0) {
-          if (isAllowedDomain(accounts[0].username)) {
-            setIsAuthenticated(true);
-            setUser(accounts[0]);
-
-            // Opcional: Busca dados do back-end automaticamente
-            try {
-              const userData = await fetchUserData();
-              console.log("Dados do usuário:", userData);
-            } catch (error) {
-              console.warn("Não foi possível carregar dados adicionais");
-            }
-          } else {
-            await msalInstance.logout();
-          }
+        if (accounts.length > 0 && isAllowedDomain(accounts[0].username)) {
+          const userData = await fetchUserData();
+          setIsAuthenticated(true);
+          setUser(userData.msalAccount);
         }
       } catch (error) {
-        console.error('Erro na inicialização:', error);
+        console.error('Auth initialization error:', error);
       } finally {
         setIsLoading(false);
       }
@@ -97,49 +72,45 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const login = async () => {
     try {
-      const msal = await initializeMsal();
-      const authResult = await msal.loginPopup(loginRequest);
+      setIsLoading(true);
+      const { account } = await getAuthToken();
 
-      if (isAllowedDomain(authResult.account.username)) {
-        msal.setActiveAccount(authResult.account);
-        setIsAuthenticated(true);
-        setUser(authResult.account);
-        setAuthError(null);
-
-        // Busca dados do back-end após login
-        const userData = await fetchUserData();
-        console.log("Dados pós-login:", userData);
-      } else {
-        await msal.logout();
-        setAuthError('Apenas contas @fieb.org.br são permitidas');
-        toast({
-          variant: "destructive",
-          title: "Domínio não permitido",
-          description: "Por favor, use um email @fieb.org.br",
-        });
+      if (!isAllowedDomain(account.username)) {
+        throw new Error('Domain not allowed');
       }
+
+      const userData = await fetchUserData();
+      setIsAuthenticated(true);
+      setUser(userData.msalAccount);
+      setAuthError(null);
     } catch (error) {
-      console.error('Erro no login:', error);
-      setAuthError('Falha no login');
+      console.error('Login error:', error);
+      setAuthError(error instanceof Error ? error.message : 'Login failed');
       toast({
         variant: "destructive",
-        title: "Erro no login",
-        description: error instanceof Error ? error.message : "Erro desconhecido",
+        title: "Login Error",
+        description: error instanceof Error ? error.message : 'Login failed',
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const logout = async () => {
     try {
       const msal = await initializeMsal();
+      localStorage.removeItem('authToken');
+      sessionStorage.removeItem('authToken');
+
       await msal.logoutRedirect({
         postLogoutRedirectUri: msalConfig.auth.redirectUri,
       });
+
       setIsAuthenticated(false);
       setUser(null);
       setAuthError(null);
     } catch (error) {
-      console.error('Erro no logout:', error);
+      console.error('Logout error:', error);
     }
   };
 
@@ -151,14 +122,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       logout,
       isLoading,
       authError,
-      fetchUserData, // Disponibiliza o método
+      fetchUserData,
     }}>
       {children}
     </AuthContext.Provider>
   );
 };
 
-export const useAuth = () => {
+export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (context === undefined) {
     throw new Error('useAuth must be used within an AuthProvider');

@@ -7,7 +7,7 @@ import {
 
 let msalInstance: PublicClientApplication;
 
-export const initializeMsal = async () => {
+export const initializeMsal = async (): Promise<PublicClientApplication> => {
     if (!msalInstance) {
         msalInstance = new PublicClientApplication(msalConfig);
         await msalInstance.initialize();
@@ -28,7 +28,6 @@ export const getAuthToken = async (): Promise<{
         msal.setActiveAccount(account);
     }
 
-    // Obter token para o back-end
     const tokenResponse = await msal
         .acquireTokenSilent({
             account,
@@ -44,4 +43,21 @@ export const getAuthToken = async (): Promise<{
         account,
         token: tokenResponse.accessToken,
     };
+};
+
+export const loginToBackend = async (email: string): Promise<string> => {
+    const response = await fetch("http://localhost:8000/auth/login", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email: email.toLowerCase() }),
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to login to backend");
+    }
+
+    const data = await response.json();
+    return data.token;
 };

@@ -1,18 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
-import { Button, } from '@/components/ui/button';
-import { Badge, } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ChatInput } from '@/components/ChatInput';
 import { ChatMessage } from '@/components/ChatMessage';
-import { PDFService } from '@/services/pdfService';
-import { llamaService } from '@/services/llamaService';
-import { fileService } from '@/services/fileService';
 import { useToast } from '@/hooks/use-toast';
-import { Sparkles, Settings, Zap, Rocket, ChevronDown } from 'lucide-react';
 import { useAuth } from '../auth/authProvider';
 import LoadingSpinner from '@/components/loading-spinner';
-
+import { apiService } from '@/services/apiService';
 import {
   Select,
   SelectContent,
@@ -20,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-
+import { Settings, ChevronDown } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -30,7 +26,16 @@ interface Message {
   file?: File;
 }
 
-type AIModel = 'light' | 'pro';
+interface ModelInfo {
+  nome_original: string;
+  nome_fantasia: string;
+  descricao: string;
+}
+
+interface ChatItem {
+  id_chat: string;
+  nome_chat: string;
+}
 
 const Index = () => {
   const {
@@ -42,84 +47,134 @@ const Index = () => {
     fetchUserData
   } = useAuth();
 
-  const [backendData, setBackendData] = useState<any>(null); // Novo estado para dados do back-end
-  const [showDebugPanel, setShowDebugPanel] = useState(false); // Novo estado para painel de debug
-
-
-
-  // Novo efeito para logar dados quando o usuário autenticar
-  useEffect(() => {
-    if (isAuthenticated && user) {
-      console.log('=== DADOS DE AUTENTICAÇÃO ===');
-      console.log('Usuário MSAL:', user);
-
-      // Busca dados do back-end automaticamente
-      fetchUserData()
-        .then(data => {
-          console.log('Dados do back-end (/auth/login):', data);
-          setBackendData(data);
-        })
-        .catch(error => {
-          console.error('Erro ao buscar dados do back-end:', error);
-        });
-    }
-  }, [isAuthenticated, user]);
-
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [llamaConnected, setLlamaConnected] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-  const [aiModel, setAiModel] = useState<AIModel>('light');
-  const [isModelChanging, setIsModelChanging] = useState(false);
 
+  const [currentChatId, setCurrentChatId] = useState<string | null>(null);
   const { toast } = useToast();
-  const pdfService = new PDFService();
 
-  React.useEffect(() => {
+  // Modifique a inicialização do estado
+  const [selectedModel, setSelectedModel] = useState<string | null>(null);
+
+
+  // No seu componente principal (index.tsx)
+
+  const [availableModels, setAvailableModels] = useState<ModelInfo[]>([]);
+
+
+  // Efeito para carregar modelos
+  useEffect(() => {
+    const loadModels = async () => {
+      try {
+        const models = await apiService.listModels();
+        setAvailableModels(models);
+
+        // Seleciona o primeiro modelo apenas se não houver seleção atual
+        if (models.length > 0 && !selectedModel) {
+          setSelectedModel(models[0].nome_original);
+        }
+      } catch (error) {
+        console.error("Erro ao carregar modelos:", error);
+        toast({
+          variant: "destructive",
+          title: "Erro",
+          description: "Não foi possível carregar os modelos disponíveis.",
+        });
+      }
+    };
+
     if (isAuthenticated) {
-      checkLlamaConnection();
+      loadModels();
+    }
+  }, [isAuthenticated, toast]); // Remova selectedModel das dependências
+
+  // Carrega os dados iniciais ao autenticar
+  const loadInitialData = async () => {
+    try {
+      const models = await apiService.listModels();
+      setAvailableModels(models);
+      if (models.length > 0) setSelectedModel(models[0].nome_original);
+
+      const chats = await apiService.listChats();
+      if (chats.length > 0) {
+        const mostRecentChat = chats[0];
+        setCurrentChatId(mostRecentChat.id_chat);
+
+        try {
+          const messages = await apiService.getChatMessages(mostRecentChat.id_chat);
+          setMessages(messages);
+        } catch (error) {
+          console.warn("Chat vazio ou não encontrado - criando novo");
+          setMessages([]);
+        }
+      }
+    } catch (error) {
+      console.error("Error loading data:", error);
+    }
+  };
+
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      loadInitialData();
     }
   }, [isAuthenticated]);
 
-  const checkLlamaConnection = async () => {
-    const connected = await llamaService.checkConnection();
-    setLlamaConnected(connected);
+  const handleModelChange = async (modelId: string) => {
+    setSelectedModel(modelId);
+    const model = availableModels.find(m => m.nome_original === modelId);
+    if (model) {
+      toast({
+        title: `Modelo alterado para ${model.nome_fantasia}`,
+        description: model.descricao,
+      });
+    }
   };
 
-  const handleModelChange = async (value: AIModel) => {
-    if (value === aiModel) return;
-
-    setIsModelChanging(true);
-    try {
-      setAiModel(value);
+  const handleFileUpload = async (file: File) => {
+    if (!currentChatId) {
       toast({
-        title: `Modelo alterado para ${value === 'light' ? 'Light' : 'Pro'}`,
-        description: value === 'light'
-          ? 'Usando modelo rápido para tarefas cotidianas'
-          : 'Usando modelo avançado para análises complexas',
+        variant: "destructive",
+        title: "Erro",
+        description: "Crie ou selecione um chat antes de enviar arquivos",
+      });
+      return;
+    }
+
+    try {
+      await apiService.uploadFile(currentChatId, file);
+      setUploadedFile(file);
+      toast({
+        title: "Arquivo anexado!",
+        description: `${file.name} foi enviado com sucesso.`,
       });
     } catch (error) {
       toast({
         variant: "destructive",
         title: "Erro",
-        description: "Não foi possível alterar o modelo",
+        description: "Não foi possível enviar o arquivo.",
       });
-    } finally {
-      setIsModelChanging(false);
     }
   };
 
-  const handleFileUpload = async (file: File) => {
-    setUploadedFile(file);
-    toast({
-      title: "Arquivo anexado!",
-      description: `${file.name} está pronto para ser processado junto com sua próxima mensagem.`,
-    });
-  };
-
   const handleSendMessage = async () => {
-    if (!inputValue.trim()) return;
+    if (!inputValue.trim()) {
+      toast({
+        title: "Atenção",
+        description: "Por favor, digite uma mensagem",
+      });
+      return;
+    }
+
+    if (!selectedModel) {
+      toast({
+        title: "Atenção",
+        description: "Por favor, selecione um modelo válido",
+      });
+      return;
+    }
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -134,46 +189,25 @@ const Index = () => {
     setIsLoading(true);
 
     try {
-      if (uploadedFile) {
-        if (!fileService.isSupportedFile(uploadedFile)) {
-          toast({
-            variant: "destructive",
-            title: "Arquivo não suportado",
-            description: "Este tipo de arquivo não é suportado. Use PDFs, imagens, documentos Word ou planilhas Excel.",
-          });
-          return;
-        }
-
-        const fileInfo = fileService.detectFileType(uploadedFile);
-
-        if (fileInfo.category === 'pdf') {
-          try {
-            const extractedText = await pdfService.extractText(uploadedFile);
-            const formattedText = pdfService.formatText(extractedText);
-            const fileContext = fileService.generateFileContext(uploadedFile);
-            const fullContext = `${fileContext}\n\n**TEXTO EXTRAÍDO:**\n${formattedText}`;
-            llamaService.setDocumentContext(fullContext);
-          } catch (pdfError) {
-            const fileContext = fileService.generateFileContext(uploadedFile);
-            const errorContext = `${fileContext}\n\n**ERRO:** Não foi possível extrair texto do PDF.`;
-            llamaService.setDocumentContext(errorContext);
-          }
-        } else {
-          const fileContext = fileService.generateFileContext(uploadedFile);
-          llamaService.setDocumentContext(fileContext);
-        }
-      }
-
-      const response = await llamaService.generateResponse(inputValue, aiModel);
+      const response = await apiService.sendMessage(
+        inputValue,
+        selectedModel,
+        currentChatId || undefined
+      );
 
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: response,
+        content: response.mensagem_gerada,
         timestamp: new Date()
       };
 
       setMessages(prev => [...prev, aiMessage]);
+
+      // Atualiza o chatId se for um novo chat
+      if (!currentChatId) {
+        setCurrentChatId(response.id_chat);
+      }
     } catch (error) {
       toast({
         variant: "destructive",
@@ -190,7 +224,7 @@ const Index = () => {
     setMessages([]);
     setInputValue('');
     setUploadedFile(null);
-    llamaService.clearConversation();
+    setCurrentChatId(null);
   };
 
   const handleRemoveFile = () => {
@@ -204,8 +238,6 @@ const Index = () => {
       </div>
     );
   }
-
-
 
   if (!isAuthenticated) {
     return (
@@ -233,77 +265,6 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-gradient-subtle flex">
-
-      {/* Botão de debug flutuante */}
-      <button
-        onClick={() => setShowDebugPanel(!showDebugPanel)}
-        className="fixed bottom-4 right-4 bg-blue-600 text-white p-2 rounded-full shadow-lg z-50"
-      >
-        <Settings className="h-5 w-5" />
-      </button>
-
-      {/* Painel de debug */}
-      {showDebugPanel && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-40 flex justify-end">
-          <div className="bg-white w-full max-w-md p-4 overflow-auto">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-bold">Debug Console</h2>
-              <button
-                onClick={() => setShowDebugPanel(false)}
-                className="text-gray-500 hover:text-gray-700"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="space-y-6">
-              <section>
-                <h3 className="font-semibold mb-2">Dados do Usuário (MSAL)</h3>
-                <pre className="bg-gray-100 p-3 rounded text-sm overflow-x-auto">
-                  {JSON.stringify(user, null, 2)}
-                </pre>
-              </section>
-
-              <section>
-                <h3 className="font-semibold mb-2">Dados do Back-end (/auth/login)</h3>
-                {backendData ? (
-                  <pre className="bg-gray-100 p-3 rounded text-sm overflow-x-auto">
-                    {JSON.stringify(backendData, null, 2)}
-                  </pre>
-                ) : (
-                  <p className="text-gray-500">Nenhum dado recebido ainda</p>
-                )}
-              </section>
-
-              <section>
-                <h3 className="font-semibold mb-2">Testar Conexão</h3>
-                <Button
-                  onClick={async () => {
-                    try {
-                      const data = await fetchUserData();
-                      setBackendData(data);
-                      toast({
-                        title: "Conexão bem-sucedida!",
-                        description: "Dados atualizados do back-end",
-                      });
-                    } catch (error) {
-                      toast({
-                        variant: "destructive",
-                        title: "Erro na conexão",
-                        description: error instanceof Error ? error.message : "Erro desconhecido",
-                      });
-                    }
-                  }}
-                  className="w-full"
-                >
-                  Recarregar dados do back-end
-                </Button>
-              </section>
-            </div>
-          </div>
-        </div>
-      )}
-
       <div className="flex-1 flex flex-col">
         <header className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-[#005ea8]/80">
           <div className="flex h-16 items-center px-6">
@@ -323,45 +284,36 @@ const Index = () => {
                     className="h-6 w-auto"
                   />
                   <div className="flex gap-2 mt-1">
-                    {llamaConnected ? (
-                      <div className="flex items-center gap-1">
-                        <Select
-                          value={aiModel}
-                          onValueChange={(value: AIModel) => handleModelChange(value)}
-                          disabled={isModelChanging}
-                        >
-                          <SelectTrigger className="h-6 pl-2 pr-7 text-xs w-auto rounded-full hover:bg-primary/90">
-                            <div className="flex items-center gap-1 relative pr-4">
-                              {aiModel === 'light' ? (
-                                <Zap className="h-3 w-3 text-yellow-300" />
-                              ) : (
-                                <Rocket className="h-3 w-3 text-purple-300" />
-                              )}
-                              <span className="truncate">
-                                CIMAGPT {aiModel === 'light' ? 'Light' : 'Pro'}
-                              </span>
-                            </div>
-                          </SelectTrigger>
-                          <SelectContent className="min-w-0 w-auto">
-                            <SelectItem value="light" className="text-xs pl-2 pr-4">
-                              <div className="flex items-center gap-2 w-full">
-                                <Zap className="h-3 w-3 text-yellow-500" />
-                                <span>CIMAGPT Light</span>
+                    {availableModels.length > 0 && (
+                      <Select
+                        value={selectedModel}
+                        onValueChange={handleModelChange}
+                      >
+                        <SelectTrigger className="h-6 pl-2 pr-7 text-xs w-auto rounded-full hover:bg-primary/90">
+                          <div className="flex items-center gap-1 relative pr-4">
+                            <span className="truncate">
+                              {availableModels.find(m => m.nome_original === selectedModel)?.nome_fantasia || 'Selecione'}
+                            </span>
+                            <ChevronDown className="h-3 w-3 opacity-50" />
+                          </div>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {availableModels.map(model => (
+                            <SelectItem
+                              key={model.nome_original}
+                              value={model.nome_original}
+                              className="text-sm"
+                            >
+                              <div className="flex flex-col">
+                                <span>{model.nome_fantasia}</span>
+                                <span className="text-xs text-muted-foreground">
+                                  {model.descricao}
+                                </span>
                               </div>
                             </SelectItem>
-                            <SelectItem value="pro" className="text-xs pl-2 pr-4">
-                              <div className="flex items-center gap-2 w-full">
-                                <Rocket className="h-3 w-3 text-purple-500" />
-                                <span>CIMAGPT Pro</span>
-                              </div>
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    ) : (
-                      <Badge variant="secondary" className="text-xs">
-                        Modo de demonstração
-                      </Badge>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     )}
                   </div>
                 </div>
@@ -387,10 +339,10 @@ const Index = () => {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={checkLlamaConnection}
+                onClick={handleNewChat}
                 className="hover:bg-primary/10 transition-colors"
               >
-                <Settings className="h-4 w-4 text-white" />
+                Novo Chat
               </Button>
             </div>
           </div>
@@ -410,47 +362,42 @@ const Index = () => {
                 <p className="text-lg text-muted-foreground mb-8">
                   Olá! Bem-vindo ao CIMAGPT. Como posso lhe ajudar?
                 </p>
-                {!llamaConnected && (
-                  <Card className="p-4 bg-warning/5 border-warning/20 mb-6">
-                    <p className="text-sm text-warning-foreground">
-                      ⚠️ Llama 3 não está conectado. Usando modo de demonstração.
-                    </p>
-                  </Card>
-                )}
 
-                {llamaConnected && (
-                  <div className="grid grid-cols-2 gap-4 mt-8 w-full max-w-md mx-auto">
-                    <Card
-                      className={`p-4 cursor-pointer transition-all ${aiModel === 'light' ? 'bg-background border-primary' : 'bg-transparent border-transparent hover:bg-accent/50'}`}
-                      onClick={() => handleModelChange('light')}
-                    >
-                      <div className="flex flex-col items-center gap-2">
-                        <Zap className="h-6 w-6 text-yellow-500" />
-                        <h3 className="font-medium">CIMAGPT Light</h3>
-                        <p className="text-sm text-muted-foreground">
-                          Modelo rápido ideal para emails, respostas curtas e tarefas do dia a dia.
-                        </p>
-                        <Badge variant="secondary" className="mt-2">
-                          Velocidade priorizada
-                        </Badge>
+
+                {availableModels.length > 0 ? (
+                  <Select
+                    value={selectedModel}
+                    onValueChange={handleModelChange}
+                  >
+                    <SelectTrigger className="h-6 pl-2 pr-7 text-xs w-auto rounded-full hover:bg-primary/90">
+                      <div className="flex items-center gap-1 relative pr-4">
+                        <span className="truncate">
+                          {availableModels.find(m => m.nome_original === selectedModel)?.nome_fantasia || 'Selecione'}
+                        </span>
+                        <ChevronDown className="h-3 w-3 opacity-50" />
                       </div>
-                    </Card>
-                    <Card
-                      className={`p-4 cursor-pointer transition-all ${aiModel === 'pro' ? 'bg-background border-primary' : 'bg-transparent border-transparent hover:bg-accent/50'}`}
-                      onClick={() => handleModelChange('pro')}
-                    >
-                      <div className="flex flex-col items-center gap-2">
-                        <Rocket className="h-6 w-6 text-purple-500" />
-                        <h3 className="font-medium">CIMAGPT Pro</h3>
-                        <p className="text-sm text-muted-foreground">
-                          Modelo avançado para análises complexas, relatórios e tarefas especializadas.
-                        </p>
-                        <Badge variant="secondary" className="mt-2">
-                          Precisão máxima
-                        </Badge>
-                      </div>
-                    </Card>
-                  </div>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {availableModels.map(model => (
+                        <SelectItem
+                          key={model.nome_original}
+                          value={model.nome_original}
+                          className="text-sm"
+                        >
+                          <div className="flex flex-col">
+                            <span>{model.nome_fantasia}</span>
+                            <span className="text-xs text-muted-foreground">
+                              {model.descricao}
+                            </span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <Badge variant="secondary" className="text-xs">
+                    Carregando modelos...
+                  </Badge>
                 )}
               </div>
             </div>
@@ -464,7 +411,6 @@ const Index = () => {
                     content={message.content}
                     timestamp={message.timestamp}
                     file={message.file}
-                    aiModel={aiModel}
                   />
                 ))}
                 {isLoading && (
@@ -473,7 +419,6 @@ const Index = () => {
                     content=""
                     timestamp={new Date()}
                     isTyping={true}
-                    aiModel={aiModel}
                   />
                 )}
               </div>
@@ -489,7 +434,9 @@ const Index = () => {
               isLoading={isLoading}
               uploadedFile={uploadedFile}
               onRemoveFile={handleRemoveFile}
-              aiModel={aiModel}
+              selectedModel={selectedModel}
+              availableModels={availableModels}
+              onModelChange={handleModelChange}
             />
           </div>
         </div>
