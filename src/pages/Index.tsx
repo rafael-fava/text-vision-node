@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button, } from '@/components/ui/button';
 import { Badge, } from '@/components/ui/badge';
@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
+
 interface Message {
   id: string;
   role: 'user' | 'assistant';
@@ -32,7 +33,38 @@ interface Message {
 type AIModel = 'light' | 'pro';
 
 const Index = () => {
-  const { isAuthenticated, user, login, logout, isLoading: authLoading } = useAuth();
+  const {
+    isAuthenticated,
+    user,
+    login,
+    logout,
+    isLoading: authLoading,
+    fetchUserData
+  } = useAuth();
+
+  const [backendData, setBackendData] = useState<any>(null); // Novo estado para dados do back-end
+  const [showDebugPanel, setShowDebugPanel] = useState(false); // Novo estado para painel de debug
+
+
+
+  // Novo efeito para logar dados quando o usuário autenticar
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      console.log('=== DADOS DE AUTENTICAÇÃO ===');
+      console.log('Usuário MSAL:', user);
+
+      // Busca dados do back-end automaticamente
+      fetchUserData()
+        .then(data => {
+          console.log('Dados do back-end (/auth/login):', data);
+          setBackendData(data);
+        })
+        .catch(error => {
+          console.error('Erro ao buscar dados do back-end:', error);
+        });
+    }
+  }, [isAuthenticated, user]);
+
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -173,6 +205,8 @@ const Index = () => {
     );
   }
 
+
+
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-subtle">
@@ -199,6 +233,77 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-gradient-subtle flex">
+
+      {/* Botão de debug flutuante */}
+      <button
+        onClick={() => setShowDebugPanel(!showDebugPanel)}
+        className="fixed bottom-4 right-4 bg-blue-600 text-white p-2 rounded-full shadow-lg z-50"
+      >
+        <Settings className="h-5 w-5" />
+      </button>
+
+      {/* Painel de debug */}
+      {showDebugPanel && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-40 flex justify-end">
+          <div className="bg-white w-full max-w-md p-4 overflow-auto">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl font-bold">Debug Console</h2>
+              <button
+                onClick={() => setShowDebugPanel(false)}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-6">
+              <section>
+                <h3 className="font-semibold mb-2">Dados do Usuário (MSAL)</h3>
+                <pre className="bg-gray-100 p-3 rounded text-sm overflow-x-auto">
+                  {JSON.stringify(user, null, 2)}
+                </pre>
+              </section>
+
+              <section>
+                <h3 className="font-semibold mb-2">Dados do Back-end (/auth/login)</h3>
+                {backendData ? (
+                  <pre className="bg-gray-100 p-3 rounded text-sm overflow-x-auto">
+                    {JSON.stringify(backendData, null, 2)}
+                  </pre>
+                ) : (
+                  <p className="text-gray-500">Nenhum dado recebido ainda</p>
+                )}
+              </section>
+
+              <section>
+                <h3 className="font-semibold mb-2">Testar Conexão</h3>
+                <Button
+                  onClick={async () => {
+                    try {
+                      const data = await fetchUserData();
+                      setBackendData(data);
+                      toast({
+                        title: "Conexão bem-sucedida!",
+                        description: "Dados atualizados do back-end",
+                      });
+                    } catch (error) {
+                      toast({
+                        variant: "destructive",
+                        title: "Erro na conexão",
+                        description: error instanceof Error ? error.message : "Erro desconhecido",
+                      });
+                    }
+                  }}
+                  className="w-full"
+                >
+                  Recarregar dados do back-end
+                </Button>
+              </section>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="flex-1 flex flex-col">
         <header className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-[#005ea8]/80">
           <div className="flex h-16 items-center px-6">

@@ -3,7 +3,7 @@ export const msalConfig = {
         clientId: "51ea3bb4-2c6a-4b50-b390-c6ab992f8690",
         authority: "https://login.microsoftonline.com/organizations",
         redirectUri: "http://localhost:8080",
-        knownAuthorities: [], // Permite tanto contas Microsoft pessoais quanto corporativas
+        knownAuthorities: [],
     },
     cache: {
         cacheLocation: "sessionStorage",
@@ -11,12 +11,13 @@ export const msalConfig = {
     },
 };
 
-// Escopos para login (acesso básico do usuário)
 export const loginRequest = {
     scopes: ["openid", "profile", "User.Read"],
 };
 
-// Endpoint do Microsoft Graph (para acessar dados do usuário)
-export const graphConfig = {
-    graphMeEndpoint: "https://graph.microsoft.com/v1.0/me",
+export const protectedResources = {
+    api: {
+        endpoint: "http://localhost:8000", // Seu back-end
+        scopes: ["api://ef23cdfa-58e4-49f9-a013-9169342ae313/access_as_user"],
+    },
 };
