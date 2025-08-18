@@ -1,4 +1,3 @@
-// ChatMessage.tsx
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,7 +11,12 @@ interface ChatMessageProps {
   timestamp?: Date;
   file?: File;
   isTyping?: boolean;
-  aiModel?: 'light' | 'pro';
+  selectedModel?: string;
+  availableModels?: Array<{
+    nome_original: string;
+    nome_fantasia: string;
+    descricao: string;
+  }>;
 }
 
 export const ChatMessage = ({
@@ -21,7 +25,8 @@ export const ChatMessage = ({
   timestamp,
   file,
   isTyping = false,
-  aiModel = 'light'
+  selectedModel,
+  availableModels = []
 }: ChatMessageProps) => {
   const handleCopy = () => {
     navigator.clipboard.writeText(content);
@@ -47,6 +52,9 @@ export const ChatMessage = ({
     return <FileText className="h-4 w-4 text-blue-500" />;
   };
 
+  // Find the current model based on selectedModel
+  const currentModel = availableModels.find(model => model.nome_original === selectedModel);
+
   return (
     <div className={cn(
       "flex gap-4 p-6",
@@ -68,21 +76,20 @@ export const ChatMessage = ({
         )}
       </div>
 
-      {/* Resto do componente permanece igual */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-2">
           <span className="font-medium text-sm">
             {role === 'assistant' ? 'CIMARobot' : 'Você'}
           </span>
-          {aiModel && role === 'assistant' && (
+          {currentModel && role === 'assistant' && (
             <Badge variant="outline" className="h-5 text-xs px-1.5">
               <div className="flex items-center gap-1">
-                {aiModel === 'light' ? (
+                {currentModel.nome_original.includes('mini') ? (
                   <Zap className="h-3 w-3 text-yellow-500" />
                 ) : (
                   <Rocket className="h-3 w-3 text-purple-500" />
                 )}
-                <span>{aiModel === 'light' ? 'Light' : 'Pro'}</span>
+                <span>{currentModel.nome_fantasia}</span>
               </div>
             </Badge>
           )}
@@ -96,7 +103,6 @@ export const ChatMessage = ({
           )}
         </div>
 
-        {/* Restante do código permanece igual */}
         {file && (
           <Card className="mb-3 p-3 bg-card border-input max-w-sm">
             <div className="flex items-center gap-2">

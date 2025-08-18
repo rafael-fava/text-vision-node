@@ -1,10 +1,10 @@
 // src/services/apiService.ts
 import { getAuthToken } from "./authService";
 
-// Update the Message interface
+// Mantenha apenas as interfaces específicas do front-end
 interface Message {
     id: string;
-    id_mensagem: string; // Add this new field
+    id_mensagem: string;
     role: "user" | "assistant";
     content: string;
     timestamp: Date;
@@ -16,32 +16,18 @@ export interface User {
     username: string;
     email: string;
 }
+
 interface MessageRequest {
     mensagem: string;
     modelo: string;
     id_chat?: string;
 }
 
-// Update the MessageResponse interface
 interface MessageResponse {
     mensagem_gerada: string;
     id_chat: string;
     nome_chat: string;
-    id_mensagem: string; // Add this
-}
-
-interface ModelInfo {
-    nome_original: string;
-    nome_fantasia: string;
-    descricao: string;
-}
-
-interface ModelListResponse {
-    modelos: {
-        nome_original: string;
-        nome_fantasia: string;
-        descricao: string;
-    }[];
+    id_mensagem: string;
 }
 
 interface ChatItem {
@@ -59,7 +45,7 @@ interface FileUploadResponse {
 }
 
 class ApiService {
-    private baseUrl = "http://localhost:8000"; // Verifique se esta URL está correta
+    private baseUrl = "http://localhost:8000";
 
     private async getAuthHeaders(): Promise<HeadersInit> {
         try {
@@ -76,7 +62,8 @@ class ApiService {
         }
     }
 
-    async listModels(): Promise<ModelInfo[]> {
+    // Remova a interface ModelInfo e use o tipo retornado pela API diretamente
+    async listModels() {
         try {
             const response = await fetch(`${this.baseUrl}/models`, {
                 headers: await this.getAuthHeaders(),
@@ -87,42 +74,14 @@ class ApiService {
                 throw new Error(`Erro HTTP: ${response.status}`);
             }
 
-            const data: ModelListResponse = await response.json();
-
-            if (!data?.modelos) {
-                throw new Error("Formato de resposta inválido");
-            }
-
-            return data.modelos;
+            return await response.json();
         } catch (error) {
             console.error("Erro ao listar modelos:", error);
-
-            // Fallback local apenas para desenvolvimento
-            if (process.env.NODE_ENV === "development") {
-                return [
-                    {
-                        nome_original: "gpt-4o-mini",
-                        nome_fantasia: "Rápido",
-                        descricao: "Mais barato/rápido para conversa diária.",
-                    },
-                    {
-                        nome_original: "gpt-4.1",
-                        nome_fantasia: "Equilibrado",
-                        descricao: "Melhor raciocínio geral.",
-                    },
-                    {
-                        nome_original: "gpt-4.1-mini",
-                        nome_fantasia: "Econômico",
-                        descricao: "Custo baixo, bom para rascunhos.",
-                    },
-                ];
-            }
-
             throw error;
         }
     }
 
-    async listChats(): Promise<ChatItem[]> {
+    async listChats(): Promise<ChatListResponse> {
         try {
             const response = await fetch(`${this.baseUrl}/chats`, {
                 headers: await this.getAuthHeaders(),
@@ -133,8 +92,7 @@ class ApiService {
                 throw new Error(`Erro HTTP: ${response.status}`);
             }
 
-            const data = await response.json();
-            return data.chats || [];
+            return await response.json();
         } catch (error) {
             console.error("Erro ao listar chats:", error);
             throw error;
@@ -155,8 +113,8 @@ class ApiService {
 
             if (Array.isArray(data.mensagens)) {
                 return data.mensagens.map((msg: any) => ({
-                    id: `msg-${msg.id_mensagem || Date.now()}`, // Use server ID or fallback
-                    id_mensagem: msg.id_mensagem, // Store the server-generated ID
+                    id: `msg-${msg.id_mensagem || Date.now()}`,
+                    id_mensagem: msg.id_mensagem,
                     role: msg.role === "assistant" ? "assistant" : "user",
                     content: msg.conteudo,
                     timestamp: new Date(msg.timestamp || Date.now()),
@@ -170,7 +128,11 @@ class ApiService {
         }
     }
 
-    async sendMessage(message: string, model: string, chatId?: string) {
+    async sendMessage(
+        message: string,
+        model: string,
+        chatId?: string
+    ): Promise<MessageResponse> {
         const headers = await this.getAuthHeaders();
         const payload = { mensagem: message, modelo: model, id_chat: chatId };
 
@@ -185,12 +147,7 @@ class ApiService {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
 
-        const responseData = await response.json();
-
-        return {
-            ...responseData,
-            id_mensagem: responseData.id_mensagem || `temp-${Date.now()}`, // Ensure we always have an ID
-        };
+        return await response.json();
     }
 
     async uploadFile(chatId: string, file: File): Promise<FileUploadResponse> {

@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ChatInput } from '@/components/ChatInput';
 import { ChatMessage } from '@/components/ChatMessage';
-
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '../auth/authProvider';
 import LoadingSpinner from '@/components/loading-spinner';
@@ -19,19 +18,12 @@ import {
 } from "@/components/ui/select"
 import { Settings, ChevronDown } from 'lucide-react';
 
-
 interface Message {
   id: string;
   role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
   file?: File;
-}
-
-interface ModelInfo {
-  nome_original: string;
-  nome_fantasia: string;
-  descricao: string;
 }
 
 interface ChatItem {
@@ -53,44 +45,46 @@ const Index = () => {
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-
   const [currentChatId, setCurrentChatId] = useState<string | null>(null);
+  const [availableModels, setAvailableModels] = useState<{
+    modelos: Array<{
+      nome_original: string;
+      nome_fantasia: string;
+      descricao: string;
+    }>
+  } | null>(null);
+
   const { toast } = useToast();
 
-
-
-
-  // No seu componente principal (index.tsx)
-
-  const [availableModels, setAvailableModels] = useState<ModelInfo[]>([]);
-
-
-  // Efeito para carregar modelos
-  // E modifique o useEffect que carrega os modelos:
-  useEffect(() => {
-    const loadModels = async () => {
-      try {
-        const models = await apiService.listModels();
-        setAvailableModels(models);
-
-        // Só define o modelo selecionado se não estiver definido e houver modelos
-        if (models.length > 0 && !selectedModel) {
-          setSelectedModel(models[0].nome_original);
-        }
-      } catch (error) {
-        console.error("Erro ao carregar modelos:", error);
-        toast({
-          variant: "destructive",
-          title: "Erro",
-          description: "Não foi possível carregar os modelos disponíveis.",
-        });
+  // Carrega os dados iniciais ao autenticar
+  const loadInitialData = async () => {
+    try {
+      const modelsResponse = await apiService.listModels();
+      setAvailableModels(modelsResponse);
+      if (modelsResponse?.modelos?.length > 0) {
+        setSelectedModel(modelsResponse.modelos[0].nome_original);
       }
-    };
 
-    if (isAuthenticated) {
-      loadModels();
+      const chats = await apiService.listChats();
+      if (chats.chats.length > 0) {
+        const mostRecentChat = chats.chats[0];
+        await handleChatSelect(mostRecentChat.id_chat);
+      }
+    } catch (error) {
+      console.error("Error loading data:", error);
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Não foi possível carregar os dados iniciais.",
+      });
     }
-  }, [isAuthenticated, toast]); // Remova selectedModel das dependências
+  };
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      loadInitialData();
+    }
+  }, [isAuthenticated]);
 
   const handleChatSelect = async (chatId: string) => {
     try {
@@ -108,38 +102,16 @@ const Index = () => {
     }
   };
 
-  // Carrega os dados iniciais ao autenticar
-  const loadInitialData = async () => {
-    try {
-      const models = await apiService.listModels();
-      setAvailableModels(models);
-      if (models.length > 0) setSelectedModel(models[0].nome_original);
-
-      const chats = await apiService.listChats();
-      if (chats.length > 0) {
-        const mostRecentChat = chats[0];
-        await handleChatSelect(mostRecentChat.id_chat);
-      }
-    } catch (error) {
-      console.error("Error loading data:", error);
-    }
-  };
-
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      loadInitialData();
-    }
-  }, [isAuthenticated]);
-
   const handleModelChange = async (modelId: string) => {
     setSelectedModel(modelId);
-    const model = availableModels.find(m => m.nome_original === modelId);
-    if (model) {
-      toast({
-        title: `Modelo alterado para ${model.nome_fantasia}`,
-        description: model.descricao,
-      });
+    if (availableModels?.modelos) {
+      const model = availableModels.modelos.find(m => m.nome_original === modelId);
+      if (model) {
+        toast({
+          title: `Modelo alterado para ${model.nome_fantasia}`,
+          description: model.descricao,
+        });
+      }
     }
   };
 
@@ -178,7 +150,6 @@ const Index = () => {
       return;
     }
 
-    // No handleSendMessage, adicione esta verificação no início:
     if (!selectedModel) {
       toast({
         title: "Atenção",
@@ -215,7 +186,6 @@ const Index = () => {
 
       setMessages(prev => [...prev, aiMessage]);
 
-      // Atualiza o chatId se for um novo chat
       if (!currentChatId) {
         setCurrentChatId(response.id_chat);
       }
@@ -276,8 +246,6 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-gradient-subtle flex">
-
-
       <div className="flex-1 flex flex-col">
         <header className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-[#005ea8]/80">
           <div className="flex h-16 items-center px-6">
@@ -297,21 +265,21 @@ const Index = () => {
                     className="h-6 w-auto"
                   />
                   <div className="flex gap-2 mt-1">
-                    {availableModels.length > 0 && (
+                    {availableModels?.modelos?.length > 0 && (
                       <Select
-                        value={selectedModel}
+                        value={selectedModel || ''}
                         onValueChange={handleModelChange}
                       >
                         <SelectTrigger className="h-6 pl-2 pr-7 text-xs w-auto rounded-full hover:bg-primary/90">
                           <div className="flex items-center gap-1 relative pr-4">
                             <span className="truncate">
-                              {availableModels.find(m => m.nome_original === selectedModel)?.nome_fantasia || 'Selecione'}
+                              {availableModels.modelos.find(m => m.nome_original === selectedModel)?.nome_fantasia || 'Selecione'}
                             </span>
                             <ChevronDown className="h-3 w-3 opacity-50" />
                           </div>
                         </SelectTrigger>
                         <SelectContent>
-                          {availableModels.map(model => (
+                          {availableModels.modelos.map(model => (
                             <SelectItem
                               key={model.nome_original}
                               value={model.nome_original}
@@ -376,8 +344,7 @@ const Index = () => {
                   Olá! Bem-vindo ao CIMAGPT. Como posso lhe ajudar?
                 </p>
 
-
-                {availableModels.length > 0 ? (
+                {availableModels?.modelos?.length > 0 ? (
                   <Select
                     value={selectedModel || ''}
                     onValueChange={handleModelChange}
@@ -386,13 +353,13 @@ const Index = () => {
                       <div className="flex items-center gap-1 relative pr-4">
                         <Settings className="h-3 w-3" />
                         <span className="truncate">
-                          {availableModels.find(m => m.nome_original === selectedModel)?.nome_fantasia || 'Selecione'}
+                          {availableModels.modelos.find(m => m.nome_original === selectedModel)?.nome_fantasia || 'Selecione'}
                         </span>
                         <ChevronDown className="h-3 w-3 opacity-50" />
                       </div>
                     </SelectTrigger>
                     <SelectContent>
-                      {availableModels.map(model => (
+                      {availableModels.modelos.map(model => (
                         <SelectItem
                           key={model.nome_original}
                           value={model.nome_original}
@@ -449,7 +416,7 @@ const Index = () => {
               uploadedFile={uploadedFile}
               onRemoveFile={handleRemoveFile}
               selectedModel={selectedModel}
-              availableModels={availableModels}
+              availableModels={availableModels?.modelos || []}
               onModelChange={handleModelChange}
             />
           </div>
