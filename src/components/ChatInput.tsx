@@ -49,14 +49,26 @@ export const ChatInput = ({
 }: ChatInputProps) => {
   const [showAttachMenu, setShowAttachMenu] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [hasInput, setHasInput] = useState(false);
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      if (value.trim() && !isLoading) {
+      if (value.trim() && !isLoading && hasInput) {
         onSend();
       }
     }
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const inputValue = e.target.value;
+    onChange(inputValue);
+    setHasInput(inputValue.trim().length > 0);
+
+    // Ajuste automático da altura
+    const textarea = e.target;
+    textarea.style.height = 'auto';
+    textarea.style.height = Math.min(textarea.scrollHeight, 128) + 'px';
   };
 
   const handleFileSelect = (accept: string) => {
@@ -155,12 +167,7 @@ export const ChatInput = ({
           <div className="flex-1 relative">
             <Textarea
               value={value}
-              onChange={(e) => {
-                onChange(e.target.value);
-                const textarea = e.target as HTMLTextAreaElement;
-                textarea.style.height = 'auto';
-                textarea.style.height = Math.min(textarea.scrollHeight, 128) + 'px';
-              }}
+              onChange={handleInputChange}
               onKeyDown={handleKeyPress}
               placeholder="Digite sua mensagem..."
               className="min-h-[48px] max-h-32 resize-none border-0 focus-visible:ring-0 bg-transparent px-3 py-3 overflow-hidden"
@@ -168,7 +175,7 @@ export const ChatInput = ({
             />
 
             {/* Seletor de modelo na parte inferior direita do textarea */}
-            {availableModels.length > 0 && (
+            {/* {availableModels.length > 0 && (
               <div className="absolute bottom-1 right-1">
                 <Select
                   value={selectedModel}
@@ -200,7 +207,7 @@ export const ChatInput = ({
                   </SelectContent>
                 </Select>
               </div>
-            )}
+            )} */}
           </div>
 
           <div className="flex items-end gap-2">
@@ -213,10 +220,20 @@ export const ChatInput = ({
             </Button>
 
             <Button
-              onClick={onSend}
-              disabled={!value.trim() || isLoading}
+              onClick={() => {
+                if (hasInput && !isLoading) {
+                  onSend();
+                  setHasInput(false); // Desabilita o botão após o envio
+                }
+              }}
+              disabled={!hasInput || isLoading}
               size="sm"
-              className="h-10 w-10 p-0 rounded-full"
+              className={cn(
+                "h-10 w-10 p-0 rounded-full transition-colors duration-200",
+                !hasInput || isLoading
+                  ? "opacity-50 cursor-not-allowed bg-muted hover:bg-muted text-muted-foreground"
+                  : "bg-accent hover:bg-[hsl(var(--primary-dark-blue))] text-accent-foreground" // Usando sua variável --primary-dark-blue
+              )}
             >
               <Send className="h-4 w-4" />
             </Button>

@@ -31,6 +31,17 @@ interface ChatItem {
   nome_chat: string;
 }
 
+// Adicione esta interface e componente antes do componente Index
+interface ModelCardProps {
+  model: {
+    nome_original: string;
+    nome_fantasia: string;
+    descricao: string;
+  };
+  isSelected: boolean;
+  onSelect: () => void;
+}
+
 const Index = () => {
   const {
     isAuthenticated,
@@ -55,6 +66,20 @@ const Index = () => {
   } | null>(null);
 
   const { toast } = useToast();
+
+  const ModelCard: React.FC<ModelCardProps> = ({ model, isSelected, onSelect }) => (
+    <Card
+      onClick={onSelect}
+      className={`p-6 cursor-pointer transition-all border-2 flex flex-col h-full ${isSelected
+        ? 'bg-white/50 border-primary shadow-md' // Fundo branco com 80% de opacidade
+        : 'bg-transparent border-border/20 hover:border-primary/50 hover:shadow-sm'
+        }`}
+      style={{ aspectRatio: '1/1' }}
+    >
+      <h3 className="font-medium text-lg mb-2">{model.nome_fantasia}</h3>
+      <p className="text-sm text-muted-foreground flex-grow">{model.descricao}</p>
+    </Card>
+  );
 
   // Carrega os dados iniciais ao autenticar
   const loadInitialData = async () => {
@@ -344,41 +369,17 @@ const Index = () => {
                   Olá! Bem-vindo ao CIMAGPT. Como posso lhe ajudar?
                 </p>
 
-                {availableModels?.modelos?.length > 0 ? (
-                  <Select
-                    value={selectedModel || ''}
-                    onValueChange={handleModelChange}
-                  >
-                    <SelectTrigger className="h-8 pl-2 pr-7 text-xs w-auto rounded-full hover:bg-primary/90">
-                      <div className="flex items-center gap-1 relative pr-4">
-                        <Settings className="h-3 w-3" />
-                        <span className="truncate">
-                          {availableModels.modelos.find(m => m.nome_original === selectedModel)?.nome_fantasia || 'Selecione'}
-                        </span>
-                        <ChevronDown className="h-3 w-3 opacity-50" />
-                      </div>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {availableModels.modelos.map(model => (
-                        <SelectItem
-                          key={model.nome_original}
-                          value={model.nome_original}
-                          className="text-sm"
-                        >
-                          <div className="flex flex-col">
-                            <span className="font-medium">{model.nome_fantasia}</span>
-                            <span className="text-xs text-muted-foreground">
-                              {model.descricao}
-                            </span>
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                ) : (
-                  <Badge variant="secondary" className="text-xs">
-                    Carregando modelos...
-                  </Badge>
+                {availableModels?.modelos?.length > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-6xl mx-auto px-4">
+                    {availableModels.modelos.map(model => (
+                      <ModelCard
+                        key={model.nome_original}
+                        model={model}
+                        isSelected={selectedModel === model.nome_original}
+                        onSelect={() => handleModelChange(model.nome_original)}
+                      />
+                    ))}
+                  </div>
                 )}
               </div>
             </div>
