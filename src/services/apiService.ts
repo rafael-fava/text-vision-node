@@ -37,7 +37,11 @@ interface ModelInfo {
 }
 
 interface ModelListResponse {
-    modelos: ModelInfo[];
+    modelos: {
+        nome_original: string;
+        nome_fantasia: string;
+        descricao: string;
+    }[];
 }
 
 interface ChatItem {
@@ -83,9 +87,8 @@ class ApiService {
                 throw new Error(`Erro HTTP: ${response.status}`);
             }
 
-            const data = await response.json();
+            const data: ModelListResponse = await response.json();
 
-            // Verificação mais robusta da resposta
             if (!data?.modelos) {
                 throw new Error("Formato de resposta inválido");
             }
@@ -98,19 +101,24 @@ class ApiService {
             if (process.env.NODE_ENV === "development") {
                 return [
                     {
-                        nome_original: "gpt-4",
-                        nome_fantasia: "Padrão",
-                        descricao: "Modelo principal para respostas completas",
+                        nome_original: "gpt-4o-mini",
+                        nome_fantasia: "Rápido",
+                        descricao: "Mais barato/rápido para conversa diária.",
                     },
                     {
-                        nome_original: "gpt-3.5-turbo",
-                        nome_fantasia: "Rápido",
-                        descricao: "Modelo rápido para respostas instantâneas",
+                        nome_original: "gpt-4.1",
+                        nome_fantasia: "Equilibrado",
+                        descricao: "Melhor raciocínio geral.",
+                    },
+                    {
+                        nome_original: "gpt-4.1-mini",
+                        nome_fantasia: "Econômico",
+                        descricao: "Custo baixo, bom para rascunhos.",
                     },
                 ];
             }
 
-            throw error; // Em produção, propaga o erro
+            throw error;
         }
     }
 

@@ -48,7 +48,7 @@ const Index = () => {
     isLoading: authLoading,
   } = useAuth();
 
-
+  const [selectedModel, setSelectedModel] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -57,8 +57,7 @@ const Index = () => {
   const [currentChatId, setCurrentChatId] = useState<string | null>(null);
   const { toast } = useToast();
 
-  // Modifique a inicialização do estado
-  const [selectedModel, setSelectedModel] = useState<string | null>(null);
+
 
 
   // No seu componente principal (index.tsx)
@@ -67,13 +66,14 @@ const Index = () => {
 
 
   // Efeito para carregar modelos
+  // E modifique o useEffect que carrega os modelos:
   useEffect(() => {
     const loadModels = async () => {
       try {
         const models = await apiService.listModels();
         setAvailableModels(models);
 
-        // Seleciona o primeiro modelo apenas se não houver seleção atual
+        // Só define o modelo selecionado se não estiver definido e houver modelos
         if (models.length > 0 && !selectedModel) {
           setSelectedModel(models[0].nome_original);
         }
@@ -178,6 +178,7 @@ const Index = () => {
       return;
     }
 
+    // No handleSendMessage, adicione esta verificação no início:
     if (!selectedModel) {
       toast({
         title: "Atenção",
@@ -378,11 +379,12 @@ const Index = () => {
 
                 {availableModels.length > 0 ? (
                   <Select
-                    value={selectedModel}
+                    value={selectedModel || ''}
                     onValueChange={handleModelChange}
                   >
-                    <SelectTrigger className="h-6 pl-2 pr-7 text-xs w-auto rounded-full hover:bg-primary/90">
+                    <SelectTrigger className="h-8 pl-2 pr-7 text-xs w-auto rounded-full hover:bg-primary/90">
                       <div className="flex items-center gap-1 relative pr-4">
+                        <Settings className="h-3 w-3" />
                         <span className="truncate">
                           {availableModels.find(m => m.nome_original === selectedModel)?.nome_fantasia || 'Selecione'}
                         </span>
@@ -397,7 +399,7 @@ const Index = () => {
                           className="text-sm"
                         >
                           <div className="flex flex-col">
-                            <span>{model.nome_fantasia}</span>
+                            <span className="font-medium">{model.nome_fantasia}</span>
                             <span className="text-xs text-muted-foreground">
                               {model.descricao}
                             </span>
