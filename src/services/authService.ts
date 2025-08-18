@@ -41,12 +41,12 @@ export const getAuthToken = async (): Promise<{
 
     return {
         account,
-        token: tokenResponse.accessToken,
+        token: tokenResponse.accessToken, // Este é o token JWT do Azure AD
     };
 };
 
 export const loginToBackend = async (email: string): Promise<string> => {
-    const response = await fetch("http://localhost:8000/auth/login", {
+    const response = await fetch("http://localhost:8000/auth/whoami", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",

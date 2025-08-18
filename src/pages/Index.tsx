@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ChatInput } from '@/components/ChatInput';
 import { ChatMessage } from '@/components/ChatMessage';
+
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '../auth/authProvider';
 import LoadingSpinner from '@/components/loading-spinner';
@@ -17,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Settings, ChevronDown } from 'lucide-react';
+
 
 interface Message {
   id: string;
@@ -44,8 +46,8 @@ const Index = () => {
     login,
     logout,
     isLoading: authLoading,
-    fetchUserData
   } = useAuth();
+
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -90,6 +92,22 @@ const Index = () => {
     }
   }, [isAuthenticated, toast]); // Remova selectedModel das dependências
 
+  const handleChatSelect = async (chatId: string) => {
+    try {
+      setCurrentChatId(chatId);
+      const messages = await apiService.getChatMessages(chatId);
+      setMessages(messages);
+    } catch (error) {
+      console.error("Erro ao carregar mensagens do chat:", error);
+      setMessages([]);
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Não foi possível carregar as mensagens do chat.",
+      });
+    }
+  };
+
   // Carrega os dados iniciais ao autenticar
   const loadInitialData = async () => {
     try {
@@ -100,15 +118,7 @@ const Index = () => {
       const chats = await apiService.listChats();
       if (chats.length > 0) {
         const mostRecentChat = chats[0];
-        setCurrentChatId(mostRecentChat.id_chat);
-
-        try {
-          const messages = await apiService.getChatMessages(mostRecentChat.id_chat);
-          setMessages(messages);
-        } catch (error) {
-          console.warn("Chat vazio ou não encontrado - criando novo");
-          setMessages([]);
-        }
+        await handleChatSelect(mostRecentChat.id_chat);
       }
     } catch (error) {
       console.error("Error loading data:", error);
@@ -265,6 +275,8 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-gradient-subtle flex">
+
+
       <div className="flex-1 flex flex-col">
         <header className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-[#005ea8]/80">
           <div className="flex h-16 items-center px-6">

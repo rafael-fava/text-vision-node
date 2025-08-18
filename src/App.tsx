@@ -8,7 +8,7 @@ import NotFound from "./pages/NotFound";
 import { MsalProvider } from "@azure/msal-react";
 import { PublicClientApplication } from "@azure/msal-browser";
 import { msalConfig } from "./auth/authConfig";
-import { AuthProvider } from "./auth/authProvider";
+import AuthProvider from "./auth/authProvider";
 import ErrorBoundary from "./components/ErrorBoundary";
 
 const msalInstance = new PublicClientApplication(msalConfig);
