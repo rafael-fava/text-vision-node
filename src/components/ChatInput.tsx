@@ -174,40 +174,7 @@ export const ChatInput = ({
               rows={1}
             />
 
-            {/* Seletor de modelo na parte inferior direita do textarea */}
-            {/* {availableModels.length > 0 && (
-              <div className="absolute bottom-1 right-1">
-                <Select
-                  value={selectedModel}
-                  onValueChange={onModelChange}
-                >
-                  <SelectTrigger className="h-6 pl-2 pr-7 text-xs w-auto rounded-full hover:bg-primary/90">
-                    <div className="flex items-center gap-1 relative pr-4">
-                      <span className="truncate">
-                        {availableModels.find(m => m.nome_original === selectedModel)?.nome_fantasia || 'Modelo'}
-                      </span>
-                      <ChevronDown className="h-3 w-3 opacity-50" />
-                    </div>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {availableModels.map(model => (
-                      <SelectItem
-                        key={model.nome_original}
-                        value={model.nome_original}
-                        className="text-sm"
-                      >
-                        <div className="flex flex-col">
-                          <span>{model.nome_fantasia}</span>
-                          <span className="text-xs text-muted-foreground">
-                            {model.descricao}
-                          </span>
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )} */}
+
           </div>
 
           <div className="flex items-end gap-2">

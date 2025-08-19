@@ -1,4 +1,4 @@
-// src/auth/AuthProvider.tsx
+
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { PublicClientApplication, AccountInfo } from '@azure/msal-browser';
 import { msalConfig, loginRequest } from './authConfig';
