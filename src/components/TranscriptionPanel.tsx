@@ -18,10 +18,10 @@ interface TranscriptionPanelProps {
   customPrompt: string;
 }
 
-export const TranscriptionPanel = ({ 
-  extractedText, 
-  transcription, 
-  isTranscribing, 
+export const TranscriptionPanel = ({
+  extractedText,
+  transcription,
+  isTranscribing,
   onTranscribe,
   onPromptChange,
   customPrompt
@@ -59,7 +59,6 @@ export const TranscriptionPanel = ({
     URL.revokeObjectURL(url);
   };
 
-  // Simular progresso durante transcrição
   React.useEffect(() => {
     if (isTranscribing) {
       setProgress(0);
@@ -149,7 +148,7 @@ export const TranscriptionPanel = ({
                 <Sparkles className="h-5 w-5 text-primary" />
                 <span className="font-medium">Prompt para Llama 3</span>
               </div>
-              
+
               <div className="space-y-2">
                 <Textarea
                   placeholder="Digite seu prompt personalizado para o Llama 3..."

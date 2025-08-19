@@ -52,7 +52,6 @@ export const ChatMessage = ({
     return <FileText className="h-4 w-4 text-blue-500" />;
   };
 
-  // Find the current model based on selectedModel
   const currentModel = availableModels.find(model => model.nome_original === selectedModel);
 
   return (

@@ -1,5 +1,4 @@
-// Serviço para detectar e processar diferentes tipos de arquivos
-// Suporta imagens, documentos Word, planilhas Excel e outros formatos
+
 
 export interface FileInfo {
     name: string;
@@ -10,7 +9,6 @@ export interface FileInfo {
 }
 
 export class FileService {
-    // Detectar o tipo de arquivo baseado na extensão e MIME type
     detectFileType(file: File): FileInfo {
         const extension = file.name.split(".").pop()?.toLowerCase() || "";
         const mimeType = file.type.toLowerCase();

@@ -1,8 +1,6 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { PublicClientApplication, AccountInfo } from '@azure/msal-browser';
-import { msalConfig, loginRequest } from './authConfig';
-import { toast } from '@/hooks/use-toast';
+import { AccountInfo } from '@azure/msal-browser';
 import { getAuthToken, initializeMsal } from '../services/authService';
 
 export interface User {

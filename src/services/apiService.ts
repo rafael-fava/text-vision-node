@@ -1,7 +1,5 @@
-// src/services/apiService.ts
-import { getAuthToken } from "./authService";
 
-// Mantenha apenas as interfaces específicas do front-end
+import { getAuthToken } from "./authService";
 interface Message {
     id: string;
     id_mensagem: string;
@@ -61,8 +59,6 @@ class ApiService {
             throw error;
         }
     }
-
-    // Remova a interface ModelInfo e use o tipo retornado pela API diretamente
     async listModels() {
         try {
             const response = await fetch(`${this.baseUrl}/models`, {

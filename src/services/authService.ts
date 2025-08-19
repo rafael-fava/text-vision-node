@@ -41,7 +41,7 @@ export const getAuthToken = async (): Promise<{
 
     return {
         account,
-        token: tokenResponse.accessToken, // Este é o token JWT do Azure AD
+        token: tokenResponse.accessToken,
     };
 };
 

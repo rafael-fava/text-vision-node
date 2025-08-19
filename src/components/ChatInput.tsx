@@ -10,11 +10,9 @@ import {
   Paperclip,
   Mic,
   X,
-  ChevronDown
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
 
 interface ModelInfo {
   nome_original: string;
@@ -65,7 +63,6 @@ export const ChatInput = ({
     onChange(inputValue);
     setHasInput(inputValue.trim().length > 0);
 
-    // Ajuste automático da altura
     const textarea = e.target;
     textarea.style.height = 'auto';
     textarea.style.height = Math.min(textarea.scrollHeight, 128) + 'px';
@@ -190,7 +187,7 @@ export const ChatInput = ({
               onClick={() => {
                 if (hasInput && !isLoading) {
                   onSend();
-                  setHasInput(false); // Desabilita o botão após o envio
+                  setHasInput(false);
                 }
               }}
               disabled={!hasInput || isLoading}
@@ -199,7 +196,7 @@ export const ChatInput = ({
                 "h-10 w-10 p-0 rounded-full transition-colors duration-200",
                 !hasInput || isLoading
                   ? "opacity-50 cursor-not-allowed bg-muted hover:bg-muted text-muted-foreground"
-                  : "bg-accent hover:bg-[hsl(var(--primary-dark-blue))] text-accent-foreground" // Usando sua variável --primary-dark-blue
+                  : "bg-accent hover:bg-[hsl(var(--primary-dark-blue))] text-accent-foreground"
               )}
             >
               <Send className="h-4 w-4" />

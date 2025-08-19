@@ -1,31 +1,19 @@
-// Serviço para extrair texto de PDFs usando pdfjs-dist
-// Versão otimizada para máxima compatibilidade
-
 export class PDFService {
-    // Método principal que tenta diferentes estratégias
     async extractText(file: File): Promise<string> {
         try {
-            // Estratégia 1: Usar pdfjs-dist (biblioteca principal)
             const text = await this.extractWithPDFJS(file);
             if (text && text.length > 10) {
                 return text;
             }
-        } catch (error) {
-            // Estratégia falhou, continuar para próxima
-        }
+        } catch (error) {}
 
-        // Estratégia 2: Extração simulada para demonstração
         const mockText = this.generateMockExtraction(file);
         return mockText;
     }
-
-    // Estratégia 1: Usar pdfjs-dist para extrair texto
     private async extractWithPDFJS(file: File): Promise<string> {
         try {
-            // Import dinâmico do pdfjs-dist
             const pdfjsLib = await import("pdfjs-dist");
 
-            // Configurar worker usando CDN
             pdfjsLib.GlobalWorkerOptions.workerSrc =
                 "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
@@ -41,7 +29,6 @@ export class PDFService {
             const pdfDocument = await loadingTask.promise;
             let fullText = "";
 
-            // Processar até 10 páginas para não sobrecarregar
             const maxPages = Math.min(pdfDocument.numPages, 10);
 
             for (let pageNumber = 1; pageNumber <= maxPages; pageNumber++) {
@@ -57,9 +44,7 @@ export class PDFService {
                     if (pageText.trim()) {
                         fullText += pageText + "\n\n";
                     }
-                } catch (pageError) {
-                    // Erro na página, continuar para próxima
-                }
+                } catch (pageError) {}
             }
 
             const result = fullText.trim();
@@ -69,7 +54,6 @@ export class PDFService {
         }
     }
 
-    // Estratégia 2: Extração simulada para demonstração
     private generateMockExtraction(file: File): string {
         const fileName = file.name.replace(".pdf", "");
         const fileSize = (file.size / 1024).toFixed(1);

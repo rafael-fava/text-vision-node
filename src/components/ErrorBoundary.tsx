@@ -42,12 +42,9 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 
   render() {
     if (this.state.hasError) {
-      // Renderiza o fallback personalizado se fornecido
       if (this.props.fallback) {
         return this.props.fallback;
       }
-
-      // Renderiza a UI de fallback padrão
       return (
         <div className="min-h-screen flex items-center justify-center p-4 bg-background">
           <div className="max-w-md w-full space-y-4">

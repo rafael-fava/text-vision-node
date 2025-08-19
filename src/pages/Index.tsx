@@ -31,7 +31,6 @@ interface ChatItem {
   nome_chat: string;
 }
 
-// Adicione esta interface e componente antes do componente Index
 interface ModelCardProps {
   model: {
     nome_original: string;
@@ -71,7 +70,7 @@ const Index = () => {
     <Card
       onClick={onSelect}
       className={`p-6 cursor-pointer transition-all border-2 flex flex-col h-full ${isSelected
-        ? 'bg-white/50 border-primary shadow-md' // Fundo branco com 80% de opacidade
+        ? 'bg-white/50 border-primary shadow-md'
         : 'bg-transparent border-border/20 hover:border-primary/50 hover:shadow-sm'
         }`}
       style={{ aspectRatio: '1/1' }}
@@ -81,7 +80,6 @@ const Index = () => {
     </Card>
   );
 
-  // Carrega os dados iniciais ao autenticar
   const loadInitialData = async () => {
     try {
       const modelsResponse = await apiService.listModels();
