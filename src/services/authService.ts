@@ -15,6 +15,7 @@ export const initializeMsal = async (): Promise<PublicClientApplication> => {
     return msalInstance;
 };
 
+// services/authService.ts
 export const getAuthToken = async (): Promise<{
     account: AccountInfo;
     token: string;

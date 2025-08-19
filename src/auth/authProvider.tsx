@@ -1,4 +1,3 @@
-
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { AccountInfo } from '@azure/msal-browser';
 import { getAuthToken, initializeMsal } from '../services/authService';
@@ -38,18 +37,28 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       const { account, token } = await getAuthToken();
 
-      // Armazena o token MSAL diretamente (não precisa mais do loginToBackend)
-      localStorage.setItem('authToken', token);
-      sessionStorage.setItem('authToken', token);
+      const response = await fetch("http://localhost:8000/auth/whoami", {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`
+        }
+      });
 
-      console.log('Token acquired:', token);
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Backend rejeitou o token: ${response.status} ${response.statusText}`);
+      }
+
+      const userData = await response.json();
+
+      localStorage.setItem('authToken', token);
 
       return {
         msalAccount: account,
         token: token
       };
     } catch (error) {
-      console.error('Error fetching user data:', error);
+      localStorage.removeItem('authToken');
       throw error;
     }
   };
@@ -63,24 +72,35 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         throw new Error('Domínio de email não permitido');
       }
 
-      // Armazena informações do usuário
+      const backendResponse = await fetch("http://localhost:8000/auth/whoami", {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`
+        }
+      });
+
+      if (!backendResponse.ok) {
+        const errorText = await backendResponse.text();
+        throw new Error('Token não aceito pelo backend');
+      }
+
+      const backendUser = await backendResponse.json();
+
       const userData: User = {
-        name: account.name || '',
-        username: account.username || '',
-        email: account.username || ''
+        name: backendUser.name || account.name || '',
+        username: backendUser.email || account.username || '',
+        email: backendUser.email || account.username || ''
       };
 
       setUser(userData);
       setIsAuthenticated(true);
       setAuthError(null);
 
-      // Armazena o token
       localStorage.setItem('authToken', token);
-      sessionStorage.setItem('authToken', token);
+
     } catch (error) {
-      console.error("Login failed:", error);
       setAuthError(error instanceof Error ? error.message : 'Erro desconhecido');
-      logout();
+      await logout();
     } finally {
       setIsLoading(false);
     }
@@ -91,37 +111,35 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const msal = await initializeMsal();
       await msal.logoutPopup();
     } catch (error) {
-      console.error("Logout error:", error);
     } finally {
       setIsAuthenticated(false);
       setUser(null);
       localStorage.removeItem('authToken');
-      sessionStorage.removeItem('authToken');
     }
   };
 
-  // Verifica autenticação ao carregar
   useEffect(() => {
     const checkAuth = async () => {
       try {
         const msal = await initializeMsal();
         const accounts = msal.getAllAccounts();
 
-        if (accounts.length > 0 && isAllowedDomain(accounts[0].username)) {
-          msal.setActiveAccount(accounts[0]);
-          const userData = await fetchUserData();
+        if (accounts.length > 0) {
+          if (isAllowedDomain(accounts[0].username)) {
+            msal.setActiveAccount(accounts[0]);
 
-          const user: User = {
-            name: userData.msalAccount.name || '',
-            username: userData.msalAccount.username || '',
-            email: userData.msalAccount.username || ''
-          };
+            const userData = await fetchUserData();
+            const user: User = {
+              name: userData.msalAccount.name || '',
+              username: userData.msalAccount.username || '',
+              email: userData.msalAccount.username || ''
+            };
 
-          setUser(user);
-          setIsAuthenticated(true);
+            setUser(user);
+            setIsAuthenticated(true);
+          }
         }
       } catch (error) {
-        console.error("Auth check failed:", error);
         setAuthError(error instanceof Error ? error.message : 'Erro de autenticação');
       } finally {
         setIsLoading(false);
