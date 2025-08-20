@@ -1,6 +1,13 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { AccountInfo } from '@azure/msal-browser';
-import { getAuthToken, initializeMsal } from '../services/authService';
+import {
+  getAuthToken,
+  handleLoginRedirect,
+  logoutLocal,
+  logoutRedirect,
+  loginToBackend,
+  loginWithRedirect // Adicione esta importação
+} from '../services/authService';
 
 export interface User {
   name: string;
@@ -49,15 +56,13 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         throw new Error(`Backend rejeitou o token: ${response.status} ${response.statusText}`);
       }
 
-      const userData = await response.json();
-
       localStorage.setItem('authToken', token);
-
-      return {
-        msalAccount: account,
-        token: token
-      };
+      return { msalAccount: account, token };
     } catch (error) {
+      if (error.message.includes("Redirecting")) {
+        // Redirect está em andamento, não é um erro real
+        throw error;
+      }
       localStorage.removeItem('authToken');
       throw error;
     }
@@ -66,81 +71,82 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const login = async () => {
     try {
       setIsLoading(true);
-      const { account, token } = await getAuthToken();
-
-      if (!isAllowedDomain(account.username)) {
-        throw new Error('Domínio de email não permitido');
-      }
-
-      const backendResponse = await fetch("http://localhost:8000/auth/whoami", {
-        method: "GET",
-        headers: {
-          "Authorization": `Bearer ${token}`
-        }
-      });
-
-      if (!backendResponse.ok) {
-        const errorText = await backendResponse.text();
-        throw new Error('Token não aceito pelo backend');
-      }
-
-      const backendUser = await backendResponse.json();
-
-      const userData: User = {
-        name: backendUser.name || account.name || '',
-        username: backendUser.email || account.username || '',
-        email: backendUser.email || account.username || ''
-      };
-
-      setUser(userData);
-      setIsAuthenticated(true);
-      setAuthError(null);
-
-      localStorage.setItem('authToken', token);
-
+      await loginWithRedirect(); // Usa a nova função
     } catch (error) {
-      setAuthError(error instanceof Error ? error.message : 'Erro desconhecido');
-      await logout();
+      if (!error.message.includes("Redirecting")) {
+        setAuthError(error instanceof Error ? error.message : 'Erro desconhecido');
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
-  const logout = async () => {
+  const logout = async (fullLogout: boolean = false) => {
     try {
-      const msal = await initializeMsal();
-      await msal.logoutPopup();
+      if (fullLogout) {
+        await logoutRedirect();
+      } else {
+        logoutLocal();
+      }
     } catch (error) {
+      console.error('Erro no logout:', error);
     } finally {
       setIsAuthenticated(false);
       setUser(null);
-      localStorage.removeItem('authToken');
     }
   };
 
+  // Verificar autenticação ao carregar
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const msal = await initializeMsal();
-        const accounts = msal.getAllAccounts();
+        // Primeiro, verificar se estamos retornando de um redirect
+        const redirectResult = await handleLoginRedirect();
 
-        if (accounts.length > 0) {
-          if (isAllowedDomain(accounts[0].username)) {
-            msal.setActiveAccount(accounts[0]);
+        if (redirectResult) {
+          const { account, token } = redirectResult;
 
-            const userData = await fetchUserData();
-            const user: User = {
-              name: userData.msalAccount.name || '',
-              username: userData.msalAccount.username || '',
-              email: userData.msalAccount.username || ''
-            };
+          if (isAllowedDomain(account.username)) {
+            const response = await fetch("http://localhost:8000/auth/whoami", {
+              method: "GET",
+              headers: { "Authorization": `Bearer ${token}` }
+            });
 
-            setUser(user);
-            setIsAuthenticated(true);
+            if (response.ok) {
+              const userData = await response.json();
+              const user: User = {
+                name: userData.name || account.name || '',
+                username: userData.email || account.username || '',
+                email: userData.email || account.username || ''
+              };
+
+              setUser(user);
+              setIsAuthenticated(true);
+              localStorage.setItem('authToken', token);
+            }
+          }
+        } else {
+          // Verificar se já temos token salvo
+          const token = localStorage.getItem('authToken');
+          if (token) {
+            const { account } = await getAuthToken();
+
+            if (account && isAllowedDomain(account.username)) {
+              const user: User = {
+                name: account.name || '',
+                username: account.username || '',
+                email: account.username || ''
+              };
+
+              setUser(user);
+              setIsAuthenticated(true);
+            }
           }
         }
       } catch (error) {
-        setAuthError(error instanceof Error ? error.message : 'Erro de autenticação');
+        if (!error.message.includes("Redirecting")) {
+          setAuthError(error instanceof Error ? error.message : 'Erro de autenticação');
+        }
       } finally {
         setIsLoading(false);
       }

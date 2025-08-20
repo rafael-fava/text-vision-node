@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '../auth/authProvider';
 import LoadingSpinner from '@/components/loading-spinner';
 import { apiService } from '@/services/apiService';
+import { loginWithRedirect } from '../services/authService';
 import {
   Select,
   SelectContent,
@@ -224,6 +225,7 @@ const Index = () => {
     }
   };
 
+
   const handleNewChat = () => {
     setMessages([]);
     setInputValue('');
@@ -254,7 +256,11 @@ const Index = () => {
           <p className="text-muted-foreground mb-6">
             Por favor, faça login para acessar o sistema de IA.
           </p>
-          <Button onClick={login} className="w-full bg-slate-500 hover:bg-neutral-400" size="lg">
+          <Button
+            onClick={loginWithRedirect}
+            className="w-full bg-slate-500 hover:bg-neutral-400"
+            size="lg"
+          >
             <img
               src="/microsoft-logo.png"
               alt="Microsoft"
@@ -332,10 +338,15 @@ const Index = () => {
                     {user?.username}
                   </span>
                 </div>
+
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={logout}
+                  onClick={() => {
+
+                    localStorage.removeItem('authToken');
+                    window.location.reload(); // Recarrega a página para voltar à tela de login
+                  }}
                 >
                   Sair
                 </Button>

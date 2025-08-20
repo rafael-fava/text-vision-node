@@ -1,4 +1,9 @@
-import { PublicClientApplication, AccountInfo } from "@azure/msal-browser";
+import {
+    PublicClientApplication,
+    AccountInfo,
+    RedirectRequest,
+    AuthenticationResult,
+} from "@azure/msal-browser";
 import {
     protectedResources,
     loginRequest,
@@ -11,6 +16,9 @@ export const initializeMsal = async (): Promise<PublicClientApplication> => {
     if (!msalInstance) {
         msalInstance = new PublicClientApplication(msalConfig);
         await msalInstance.initialize();
+
+        // Adicionar handler para redirect
+        await msalInstance.handleRedirectPromise();
     }
     return msalInstance;
 };
@@ -24,26 +32,80 @@ export const getAuthToken = async (): Promise<{
     let account = msal.getActiveAccount() ?? msal.getAllAccounts()[0];
 
     if (!account) {
-        const loginResponse = await msal.loginPopup(loginRequest);
-        account = loginResponse.account;
-        msal.setActiveAccount(account);
+        // Mudar para redirect em vez de popup
+        await msal.loginRedirect(loginRequest);
+        throw new Error("Redirecting to login");
     }
 
-    const tokenResponse = await msal
-        .acquireTokenSilent({
+    try {
+        const tokenResponse = await msal.acquireTokenSilent({
             account,
             scopes: protectedResources.api.scopes,
-        })
-        .catch(async (e) => {
-            return await msal.acquireTokenPopup({
-                scopes: protectedResources.api.scopes,
-            });
         });
 
-    return {
-        account,
-        token: tokenResponse.accessToken,
-    };
+        return {
+            account,
+            token: tokenResponse.accessToken,
+        };
+    } catch (error) {
+        // Em caso de erro, usar redirect para adquirir token
+        await msal.acquireTokenRedirect({
+            scopes: protectedResources.api.scopes,
+            account,
+        });
+        throw new Error("Redirecting for token acquisition");
+    }
+};
+
+// Nova função para lidar com redirect após login
+export const handleLoginRedirect = async (): Promise<{
+    account: AccountInfo;
+    token: string;
+} | null> => {
+    const msal = await initializeMsal();
+
+    // Verificar se estamos retornando de um redirect
+    const response = await msal.handleRedirectPromise();
+
+    if (response) {
+        const account = response.account;
+        msal.setActiveAccount(account);
+
+        try {
+            const tokenResponse = await msal.acquireTokenSilent({
+                account,
+                scopes: protectedResources.api.scopes,
+            });
+
+            return {
+                account,
+                token: tokenResponse.accessToken,
+            };
+        } catch (error) {
+            console.error("Error acquiring token after redirect:", error);
+            return null;
+        }
+    }
+
+    return null;
+};
+
+// Função simplificada apenas para login redirect
+export const loginWithRedirect = async (): Promise<void> => {
+    const msal = await initializeMsal();
+    await msal.loginRedirect(loginRequest);
+};
+
+// Função para logout com redirect
+export const logoutRedirect = async (): Promise<void> => {
+    const msal = await initializeMsal();
+    await msal.logoutRedirect();
+};
+
+// Função para logout local (apenas limpa sessão)
+export const logoutLocal = (): void => {
+    localStorage.removeItem("authToken");
+    // Não faz logout da Microsoft, apenas limpa local
 };
 
 export const loginToBackend = async (email: string): Promise<string> => {
