@@ -3,13 +3,14 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
 import {
-  Plus,
   Send,
   FileText,
   Image as ImageIcon,
   Paperclip,
   Mic,
   X,
+  Brain,
+  Search,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -45,7 +46,6 @@ export const ChatInput = ({
   availableModels = [],
   onModelChange = () => { },
 }: ChatInputProps) => {
-  const [showAttachMenu, setShowAttachMenu] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [hasInput, setHasInput] = useState(false);
 
@@ -73,7 +73,6 @@ export const ChatInput = ({
       fileInputRef.current.accept = accept;
       fileInputRef.current.click();
     }
-    setShowAttachMenu(false);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -104,6 +103,9 @@ export const ChatInput = ({
       />
 
       <Card className="mx-auto max-w-4xl bg-card border-input shadow-card">
+        <div className="px-4 py-2 text-center text-sm text-muted-foreground border-b border-input">
+          Mensagem CimaRobot
+        </div>
         {uploadedFile && (
           <div className="p-3 border-b border-input">
             <div className="flex items-center gap-2 text-sm">
@@ -121,44 +123,24 @@ export const ChatInput = ({
           </div>
         )}
 
-        <div className="flex gap-2 p-4">
-          <div className="relative">
+        <div className="flex gap-3 p-4">
+          <div className="flex gap-2">
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
-              onClick={() => setShowAttachMenu(!showAttachMenu)}
-              className={cn(
-                "h-10 w-10 p-0 rounded-full hover:bg-accent",
-                showAttachMenu && "bg-accent"
-              )}
+              className="h-8 px-3 rounded-full border-input bg-transparent hover:bg-accent"
             >
-              <Plus className="h-5 w-5" />
+              <Brain className="h-4 w-4 mr-2" />
+              DeepThink
             </Button>
-
-            {showAttachMenu && (
-              <Card className="absolute bottom-full mb-2 left-0 p-2 min-w-48 shadow-lg">
-                <div className="space-y-1">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleFileSelect('.pdf')}
-                    className="w-full justify-start gap-2"
-                  >
-                    <FileText className="h-4 w-4 text-red-500" />
-                    Anexar PDF
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleFileSelect('*/*')}
-                    className="w-full justify-start gap-2"
-                  >
-                    <Paperclip className="h-4 w-4 text-blue-500" />
-                    Outros Arquivos
-                  </Button>
-                </div>
-              </Card>
-            )}
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 px-3 rounded-full border-input bg-transparent hover:bg-accent"
+            >
+              <Search className="h-4 w-4 mr-2" />
+              Search
+            </Button>
           </div>
 
           <div className="flex-1 relative">
@@ -178,9 +160,31 @@ export const ChatInput = ({
             <Button
               variant="ghost"
               size="sm"
-              className="h-10 w-10 p-0 rounded-full hover:bg-accent"
+              onClick={() => handleFileSelect('.pdf')}
+              className="h-8 w-8 p-0 rounded-full hover:bg-accent"
+              title="Anexar PDF"
             >
-              <Mic className="h-5 w-5" />
+              <FileText className="h-4 w-4" />
+            </Button>
+            
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleFileSelect('image/*')}
+              className="h-8 w-8 p-0 rounded-full hover:bg-accent"
+              title="Anexar Imagem"
+            >
+              <ImageIcon className="h-4 w-4" />
+            </Button>
+            
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleFileSelect('*/*')}
+              className="h-8 w-8 p-0 rounded-full hover:bg-accent"
+              title="Anexar Arquivo"
+            >
+              <Paperclip className="h-4 w-4" />
             </Button>
 
             <Button
@@ -193,10 +197,10 @@ export const ChatInput = ({
               disabled={!hasInput || isLoading}
               size="sm"
               className={cn(
-                "h-10 w-10 p-0 rounded-full transition-colors duration-200",
+                "h-8 w-8 p-0 rounded-full transition-colors duration-200",
                 !hasInput || isLoading
                   ? "opacity-50 cursor-not-allowed bg-muted hover:bg-muted text-muted-foreground"
-                  : "bg-accent hover:bg-[hsl(var(--primary-dark-blue))] text-accent-foreground"
+                  : "bg-accent hover:bg-primary text-accent-foreground"
               )}
             >
               <Send className="h-4 w-4" />

@@ -352,12 +352,12 @@ const Index = () => {
                 </Button>
               </div>
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 onClick={handleNewChat}
-                className="hover:bg-primary/10 transition-colors"
+                className="rounded-full border-white/20 text-white hover:bg-white/10 transition-colors"
               >
-                Novo Chat
+                + Novo Chat
               </Button>
             </div>
           </div>

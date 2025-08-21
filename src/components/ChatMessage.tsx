@@ -2,7 +2,7 @@ import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { User, Copy, Download, FileText, Zap, Rocket, Image as ImageIcon } from 'lucide-react';
+import { User, Copy, Download, FileText, Zap, Rocket, Image as ImageIcon, Edit } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ChatMessageProps {
@@ -57,25 +57,24 @@ export const ChatMessage = ({
   return (
     <div className={cn(
       "flex gap-4 p-6",
-      role === 'user' ? "bg-transparent" : "bg-muted/30"
+      role === 'user' ? "bg-transparent justify-end" : "bg-muted/30 justify-start"
     )}>
-      <div className="flex-shrink-0">
-        {role === 'assistant' ? (
-          <div className="w-10 h-10 rounded-full flex items-center justify-center">
+      {role === 'assistant' && (
+        <div className="flex-shrink-0">
+          <div className="w-8 h-8 rounded-full flex items-center justify-center">
             <img
               src="/cimabot.png"
               alt="CIMARobot"
-              className="w-8 h-8 object-contain"
+              className="w-6 h-6 object-contain"
             />
           </div>
-        ) : (
-          <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center">
-            <User className="h-4 w-4 text-secondary-foreground" />
-          </div>
-        )}
-      </div>
+        </div>
+      )}
 
-      <div className="flex-1 min-w-0">
+      <div className={cn(
+        "min-w-0 max-w-[80%]",
+        role === 'user' ? "order-1" : "flex-1"
+      )}>
         <div className="flex items-center gap-2 mb-2">
           <span className="font-medium text-sm">
             {role === 'assistant' ? 'CIMARobot' : 'Você'}
@@ -141,7 +140,7 @@ export const ChatMessage = ({
           )}
         </div>
 
-        {content && !isTyping && role === 'assistant' && (
+        {content && !isTyping && (
           <div className="flex items-center gap-2 mt-3">
             <Button
               variant="ghost"
@@ -152,9 +151,27 @@ export const ChatMessage = ({
               <Copy className="h-3 w-3 mr-1" />
               Copiar
             </Button>
+            {role === 'user' && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 px-2 text-xs"
+              >
+                <Edit className="h-3 w-3 mr-1" />
+                Editar
+              </Button>
+            )}
           </div>
         )}
       </div>
+
+      {role === 'user' && (
+        <div className="flex-shrink-0 order-2">
+          <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center">
+            <User className="h-4 w-4 text-secondary-foreground" />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
