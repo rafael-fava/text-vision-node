@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Settings, ChevronDown } from 'lucide-react';
+import { Settings, ChevronDown, RotateCcw } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -274,127 +274,92 @@ const Index = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-subtle flex">
-      <div className="flex-1 flex flex-col">
-        <header className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-[#005ea8]/80">
-          <div className="flex h-16 items-center px-6">
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-3">
-                <div className="logo-container w-20 h-15">
-                  <img
-                    src="/cimabot.png"
-                    alt="CIMAGPT"
-                    className="logo-image w-20 h-15 z-30"
-                  />
-                </div>
-                <div className="flex flex-col items-start">
-                  <img
-                    src="/cimagptlogo.png"
-                    alt="CIMAGPT Logo"
-                    className="h-6 w-auto"
-                  />
-                  <div className="flex gap-2 mt-1">
-                    {availableModels?.modelos?.length > 0 && (
-                      <Select
-                        value={selectedModel || ''}
-                        onValueChange={handleModelChange}
-                      >
-                        <SelectTrigger className="h-6 pl-2 pr-7 text-xs w-auto rounded-full hover:bg-primary/90">
-                          <div className="flex items-center gap-1 relative pr-4">
-                            <span className="truncate">
-                              {availableModels.modelos.find(m => m.nome_original === selectedModel)?.nome_fantasia || 'Selecione'}
-                            </span>
-                            <ChevronDown className="h-3 w-3 opacity-50" />
-                          </div>
-                        </SelectTrigger>
-                        <SelectContent>
-                          {availableModels.modelos.map(model => (
-                            <SelectItem
-                              key={model.nome_original}
-                              value={model.nome_original}
-                              className="text-sm"
-                            >
-                              <div className="flex flex-col">
-                                <span>{model.nome_fantasia}</span>
-                                <span className="text-xs text-muted-foreground">
-                                  {model.descricao}
-                                </span>
-                              </div>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  </div>
-                </div>
-              </div>
+    <div className="min-h-screen bg-background">
+      <div className="flex flex-col h-screen max-w-4xl mx-auto">
+        {/* Header */}
+        <header className="flex items-center justify-between p-4 border-b border-border/30 bg-card/30 backdrop-blur">
+          <div className="flex items-center gap-3">
+            <img
+              src="/cimatec.png"
+              alt="CIMATEC"
+              className="h-8 w-auto object-contain"
+            />
+            <div className="h-6 w-px bg-border/30"></div>
+            <div className="flex items-center gap-2">
+              <img
+                src="/cimabot.png"
+                alt="CIMARobot"
+                className="h-6 w-6 object-contain"
+              />
+              <span className="font-semibold text-foreground">CIMARobot</span>
             </div>
+          </div>
 
-            <div className="ml-auto flex items-center gap-4">
-              <div className="flex items-center gap-2">
-                <div className="flex flex-col items-end">
-                  <span className="text-sm font-medium text-white">{user?.name}</span>
-                  <span className="text-xs text-muted-foreground text-white">
-                    {user?.username}
-                  </span>
-                </div>
-
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-
-                    localStorage.removeItem('authToken');
-                    window.location.reload(); // Recarrega a página para voltar à tela de login
-                  }}
-                >
-                  Sair
-                </Button>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleNewChat}
-                className="rounded-full border-white/20 text-white hover:bg-white/10 transition-colors"
-              >
-                + Novo Chat
-              </Button>
+          <div className="flex items-center gap-4">
+            <div className="text-sm text-muted-foreground">
+              Bem-vindo, {user?.name || 'Usuário'}
             </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                localStorage.removeItem('authToken');
+                window.location.reload();
+              }}
+              className="text-muted-foreground hover:text-destructive"
+            >
+              Sair
+            </Button>
           </div>
         </header>
 
+        {/* Chat Area */}
         <div className="flex-1 flex flex-col">
-          {messages.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-8">
-              <div className="text-center max-w-2xl">
-                <div className="flex flex-col items-center gap-4 mb-6">
-                  <img
-                    src="/cimatec.png"
-                    alt="CIMAGPT"
-                    className="logo-text-image h-12"
-                  />
+          <div className="flex-1 overflow-y-auto">
+            {messages.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-full">
+                {/* Novo Chat Button - posicionado no topo quando não há mensagens */}
+                <div className="mb-8">
+                  <Button
+                    onClick={handleNewChat}
+                    variant="ghost"
+                    size="sm"
+                    className="flex items-center gap-2 h-9 px-4 rounded-full bg-blue-100/50 hover:bg-blue-100 text-blue-700 border border-blue-200/50"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    New chat
+                  </Button>
                 </div>
-                <p className="text-lg text-muted-foreground mb-8">
-                  Olá! Bem-vindo ao CIMAGPT. Como posso lhe ajudar?
-                </p>
-
-                {availableModels?.modelos?.length > 0 && (
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-6xl mx-auto px-4">
-                    {availableModels.modelos.map(model => (
-                      <ModelCard
-                        key={model.nome_original}
-                        model={model}
-                        isSelected={selectedModel === model.nome_original}
-                        onSelect={() => handleModelChange(model.nome_original)}
-                      />
-                    ))}
-                  </div>
-                )}
+                
+                <div className="text-center max-w-md mx-auto p-8">
+                  <img
+                    src="/cimabot.png"
+                    alt="CIMARobot"
+                    className="h-16 w-16 mx-auto mb-4 object-contain"
+                  />
+                  <h1 className="text-2xl font-bold text-foreground mb-2">
+                    Olá! Eu sou o CIMARobot
+                  </h1>
+                  <p className="text-muted-foreground">
+                    Como posso ajudá-lo hoje? Faça perguntas ou envie documentos para análise.
+                  </p>
+                </div>
               </div>
-            </div>
-          ) : (
-            <ScrollArea className="flex-1">
-              <div className="max-w-4xl mx-auto">
+            ) : (
+              <>
+                {/* Novo Chat Button - posicionado no topo quando há mensagens */}
+                <div className="flex justify-center py-4">
+                  <Button
+                    onClick={handleNewChat}
+                    variant="ghost"
+                    size="sm"
+                    className="flex items-center gap-2 h-8 px-3 rounded-full bg-blue-100/50 hover:bg-blue-100 text-blue-700 border border-blue-200/50"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    New chat
+                  </Button>
+                </div>
+                
                 {messages.map((message) => (
                   <ChatMessage
                     key={message.id}
@@ -402,6 +367,8 @@ const Index = () => {
                     content={message.content}
                     timestamp={message.timestamp}
                     file={message.file}
+                    selectedModel={selectedModel}
+                    availableModels={availableModels?.modelos || []}
                   />
                 ))}
                 {isLoading && (
@@ -410,13 +377,16 @@ const Index = () => {
                     content=""
                     timestamp={new Date()}
                     isTyping={true}
+                    selectedModel={selectedModel}
+                    availableModels={availableModels?.modelos || []}
                   />
                 )}
-              </div>
-            </ScrollArea>
-          )}
+              </>
+            )}
+          </div>
 
-          <div className="border-t border-border bg-background p-4">
+          {/* Input Area */}
+          <div className="p-4 bg-background">
             <ChatInput
               value={inputValue}
               onChange={setInputValue}

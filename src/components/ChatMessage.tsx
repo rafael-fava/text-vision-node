@@ -57,7 +57,7 @@ export const ChatMessage = ({
   return (
     <div className={cn(
       "flex gap-4 p-6",
-      role === 'user' ? "bg-transparent justify-end" : "bg-muted/30 justify-start"
+      role === 'user' ? "bg-transparent justify-end" : "bg-transparent justify-start"
     )}>
       {role === 'assistant' && (
         <div className="flex-shrink-0">
@@ -134,31 +134,36 @@ export const ChatMessage = ({
               </div>
             </div>
           ) : (
-            <div className="whitespace-pre-wrap text-sm">
+            <div className={cn(
+              "whitespace-pre-wrap text-sm rounded-lg p-3",
+              role === 'user' 
+                ? "bg-blue-100 text-blue-900 max-w-fit ml-auto" 
+                : "bg-transparent"
+            )}>
               {content}
             </div>
           )}
         </div>
 
         {content && !isTyping && (
-          <div className="flex items-center gap-2 mt-3">
+          <div className="flex items-center gap-1 mt-2">
             <Button
               variant="ghost"
               size="sm"
               onClick={handleCopy}
-              className="h-8 px-2 text-xs"
+              className="h-6 w-6 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
+              title="Copiar"
             >
-              <Copy className="h-3 w-3 mr-1" />
-              Copiar
+              <Copy className="h-3 w-3" />
             </Button>
             {role === 'user' && (
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 px-2 text-xs"
+                className="h-6 w-6 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
+                title="Editar"
               >
-                <Edit className="h-3 w-3 mr-1" />
-                Editar
+                <Edit className="h-3 w-3" />
               </Button>
             )}
           </div>

@@ -102,8 +102,8 @@ export const ChatInput = ({
         onChange={handleFileChange}
       />
 
-      <Card className="mx-auto max-w-4xl bg-card border-input shadow-card">
-        <div className="px-4 py-2 text-center text-sm text-muted-foreground border-b border-input">
+      <Card className="mx-auto max-w-4xl bg-card border-input shadow-sm border border-border/50">
+        <div className="px-4 py-2 text-xs text-muted-foreground">
           Mensagem CimaRobot
         </div>
         {uploadedFile && (
@@ -123,23 +123,23 @@ export const ChatInput = ({
           </div>
         )}
 
-        <div className="flex gap-3 p-4">
-          <div className="flex gap-2">
+        <div className="flex gap-3 p-3">
+          <div className="flex gap-1">
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
-              className="h-8 px-3 rounded-full border-input bg-transparent hover:bg-accent"
+              className="h-8 px-2 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
+              title="DeepThink"
             >
-              <Brain className="h-4 w-4 mr-2" />
-              DeepThink
+              <Brain className="h-4 w-4" />
             </Button>
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
-              className="h-8 px-3 rounded-full border-input bg-transparent hover:bg-accent"
+              className="h-8 px-2 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
+              title="Search"
             >
-              <Search className="h-4 w-4 mr-2" />
-              Search
+              <Search className="h-4 w-4" />
             </Button>
           </div>
 
@@ -156,12 +156,12 @@ export const ChatInput = ({
 
           </div>
 
-          <div className="flex items-end gap-2">
+          <div className="flex items-end gap-1">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => handleFileSelect('.pdf')}
-              className="h-8 w-8 p-0 rounded-full hover:bg-accent"
+              className="h-8 w-8 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
               title="Anexar PDF"
             >
               <FileText className="h-4 w-4" />
@@ -171,7 +171,7 @@ export const ChatInput = ({
               variant="ghost"
               size="sm"
               onClick={() => handleFileSelect('image/*')}
-              className="h-8 w-8 p-0 rounded-full hover:bg-accent"
+              className="h-8 w-8 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
               title="Anexar Imagem"
             >
               <ImageIcon className="h-4 w-4" />
@@ -181,10 +181,19 @@ export const ChatInput = ({
               variant="ghost"
               size="sm"
               onClick={() => handleFileSelect('*/*')}
-              className="h-8 w-8 p-0 rounded-full hover:bg-accent"
+              className="h-8 w-8 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
               title="Anexar Arquivo"
             >
               <Paperclip className="h-4 w-4" />
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 w-8 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
+              title="Gravar áudio"
+            >
+              <Mic className="h-4 w-4" />
             </Button>
 
             <Button
@@ -197,10 +206,10 @@ export const ChatInput = ({
               disabled={!hasInput || isLoading}
               size="sm"
               className={cn(
-                "h-8 w-8 p-0 rounded-full transition-colors duration-200",
+                "h-8 w-8 p-0 rounded-md transition-colors duration-200",
                 !hasInput || isLoading
                   ? "opacity-50 cursor-not-allowed bg-muted hover:bg-muted text-muted-foreground"
-                  : "bg-accent hover:bg-primary text-accent-foreground"
+                  : "bg-foreground hover:bg-foreground/90 text-background"
               )}
             >
               <Send className="h-4 w-4" />
