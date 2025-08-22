@@ -383,7 +383,7 @@ const Index = () => {
           <div className="flex-1 overflow-y-auto px-4">
             {messages.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full">
-                <div className={`text-center mb-64 max-w-md mx-auto p-8 transition-all duration-300 ${inputFocused ? 'mt-[0px]' : ''}`}>
+                <div className={`text-center mb-64 max-w-md mx-auto p-4 transition-all duration-300 ${inputFocused ? 'mt-[0px]' : ''}`}>
                   <img
                     src="/cimabot.png"
                     alt="CIMARobot"
