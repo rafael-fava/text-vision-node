@@ -26,6 +26,7 @@ interface ChatInputProps {
   onChange: (value: string) => void;
   onSend: () => void;
   onFileUpload: (file: File) => void;
+  isFileLoading?: boolean;
   isLoading?: boolean;
   uploadedFile?: File | null;
   onRemoveFile?: () => void;
@@ -47,6 +48,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
     onSend,
     onFileUpload,
     isLoading = false,
+    isFileLoading,
     uploadedFile,
     onRemoveFile,
     selectedModel,
@@ -209,6 +211,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
               <Button
                 variant="ghost"
                 size="sm"
+                disabled={isLoading || isFileLoading}
                 onClick={() => handleFileSelect('.pdf')}
                 className="h-8 w-8 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
                 title="Anexar PDF"
@@ -219,6 +222,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
               <Button
                 variant="ghost"
                 size="sm"
+                disabled={isLoading || isFileLoading}
                 onClick={() => handleFileSelect('image/*')}
                 className="h-8 w-8 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
                 title="Anexar Imagem"
@@ -229,6 +233,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
               <Button
                 variant="ghost"
                 size="sm"
+                disabled={isLoading || isFileLoading}
                 onClick={() => handleFileSelect('*/*')}
                 className="h-8 w-8 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
                 title="Anexar Arquivo"
@@ -239,6 +244,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
               <Button
                 variant="ghost"
                 size="sm"
+                disabled={isLoading || isFileLoading}
                 className="h-8 w-8 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
                 title="Gravar áudio"
               >

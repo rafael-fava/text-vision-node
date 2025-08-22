@@ -65,6 +65,7 @@ const Index = () => {
     }>
   } | null>(null);
   const [inputFocused, setInputFocused] = useState(false);
+  const [isFileLoading, setIsFileLoading] = useState(false);
 
   const { toast } = useToast();
 
@@ -163,28 +164,83 @@ const Index = () => {
   };
 
   const handleFileUpload = async (file: File) => {
-    if (!currentChatId) {
-      toast({
-        variant: "destructive",
-        title: "Erro",
-        description: "Crie ou selecione um chat antes de enviar arquivos",
-      });
-      return;
-    }
-
     try {
-      await apiService.uploadFile(currentChatId, file);
+      let targetChatId = currentChatId;
+
+      // Se não há chat atual, cria um novo
+      if (!targetChatId) {
+        setIsFileLoading(true);
+        try {
+          // Cria um novo chat com nome baseado no arquivo
+          const nomeChat = `Chat com ${file.name.split('.')[0]}`; // Remove extensão
+          const newChat = await apiService.createChat(nomeChat);
+          targetChatId = newChat.id_chat;
+          setCurrentChatId(targetChatId);
+          console.log("Novo chat criado:", targetChatId);
+
+          // Aguarda um pouco para garantir persistência
+          await new Promise(resolve => setTimeout(resolve, 50));
+        } catch (error) {
+          console.error("Erro ao criar chat:", error);
+          toast({
+            variant: "destructive",
+            title: "Erro",
+            description: "Não foi possível criar um novo chat para o arquivo.",
+          });
+          setIsFileLoading(false);
+          return;
+        }
+      }
+
+      // Agora faz o upload do arquivo para o chat (existente ou recém-criado)
+      await apiService.uploadFile(targetChatId, file);
       setUploadedFile(file);
       toast({
         title: "Arquivo anexado!",
         description: `${file.name} foi enviado com sucesso.`,
       });
-    } catch (error) {
+    } catch (error: any) {
+      console.error("Erro no upload:", error);
+
+      let errorMessage = "Não foi possível enviar o arquivo.";
+      if (error.message.includes("404")) {
+        errorMessage = "Chat não encontrado após criação. Tente novamente.";
+      } else if (error.message.includes("401")) {
+        errorMessage = "Sessão expirada. Faça login novamente.";
+      }
+
       toast({
         variant: "destructive",
         title: "Erro",
-        description: "Não foi possível enviar o arquivo.",
+        description: errorMessage,
       });
+    } finally {
+      setIsFileLoading(false);
+    }
+  };
+
+  const handleCreateNewChat = async () => {
+    try {
+      setIsLoading(true);
+      const newChat = await apiService.createChat("Novo Chat");
+      setCurrentChatId(newChat.id_chat);
+      setMessages([]);
+      setInputValue('');
+      setUploadedFile(null);
+
+      toast({
+        title: "Novo chat criado!",
+        description: "Agora você pode enviar mensagens e arquivos.",
+      });
+    } catch (error) {
+      console.error("Erro ao criar chat:", error);
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Não foi possível criar um novo chat.",
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -433,13 +489,14 @@ const Index = () => {
             {messages.length > 0 && (
               <div className="absolute -top-10 left-1/2 transform -translate-x-1/2 z-40">
                 <Button
-                  onClick={handleNewChat}
+                  onClick={handleCreateNewChat}
                   variant="ghost"
                   size="sm"
                   className="flex items-center gap-2 h-9 px-4 rounded-full bg-blue-100/50 hover:bg-blue-100 text-blue-700 border border-blue-200/50 shadow-md"
+                  disabled={isLoading}
                 >
                   <Plus className="h-4 w-4" />
-                  New chat
+                  {isLoading ? "Criando..." : "New chat"}
                 </Button>
               </div>
             )}
@@ -451,6 +508,7 @@ const Index = () => {
               onSend={handleSendMessage}
               onFileUpload={handleFileUpload}
               isLoading={isLoading}
+              isFileLoading={isFileLoading} // ← Adicione esta linha
               uploadedFile={uploadedFile}
               onRemoveFile={handleRemoveFile}
               selectedModel={selectedModel || ''}

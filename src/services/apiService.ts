@@ -1,4 +1,3 @@
-
 import { getAuthToken } from "./authService";
 interface Message {
     id: string;
@@ -7,6 +6,15 @@ interface Message {
     content: string;
     timestamp: Date;
     file?: File;
+}
+
+interface CreateChatRequest {
+    nome_chat: string;
+}
+
+interface CreateChatResponse {
+    id_chat: string;
+    nome_chat: string;
 }
 
 export interface User {
@@ -73,6 +81,42 @@ class ApiService {
             return await response.json();
         } catch (error) {
             console.error("Erro ao listar modelos:", error);
+            throw error;
+        }
+    }
+
+    async createChat(
+        nomeChat: string = "Novo Chat"
+    ): Promise<CreateChatResponse> {
+        try {
+            const headers = await this.getAuthHeaders();
+
+            console.log("Criando chat com nome:", nomeChat);
+            const response = await fetch(`${this.baseUrl}/chats`, {
+                method: "POST",
+                headers,
+                body: JSON.stringify({ nome_chat: nomeChat }),
+            });
+
+            console.log("Create chat response status:", response.status);
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error(
+                    "Erro ao criar chat:",
+                    response.status,
+                    errorText
+                );
+                throw new Error(
+                    `HTTP error! status: ${response.status} - ${errorText}`
+                );
+            }
+
+            const responseData = await response.json();
+            console.log("Chat criado com sucesso:", responseData);
+            return responseData;
+        } catch (error) {
+            console.error("Erro completo ao criar chat:", error);
             throw error;
         }
     }
