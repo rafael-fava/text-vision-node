@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { ChatInput } from '@/components/ChatInput';
+import { ChatInput, ChatInputHandle } from '@/components/ChatInput';
 import { ChatMessage } from '@/components/ChatMessage';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '../auth/authProvider';
@@ -66,6 +66,26 @@ const Index = () => {
   } | null>(null);
 
   const { toast } = useToast();
+
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const chatInputRef = useRef<ChatInputHandle>(null); // Ref para o ChatInput
+
+  // Função para resetar a altura do input
+  const resetInputHeight = () => {
+    if (chatInputRef.current) {
+      chatInputRef.current.resetHeight();
+    }
+  };
+
+  // Função para rolar até o final
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  // Efeito para rolar sempre que as mensagens mudarem
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, isLoading]); // Também rola quando loading muda
 
   const ModelCard: React.FC<ModelCardProps> = ({ model, isSelected, onSelect }) => (
     <Card
@@ -194,6 +214,9 @@ const Index = () => {
     setInputValue('');
     setIsLoading(true);
 
+    // Resetar a altura do input após enviar a mensagem
+    resetInputHeight();
+
     try {
       const response = await apiService.sendMessage(
         inputValue,
@@ -225,12 +248,12 @@ const Index = () => {
     }
   };
 
-
   const handleNewChat = () => {
     setMessages([]);
     setInputValue('');
     setUploadedFile(null);
     setCurrentChatId(null);
+    resetInputHeight(); // Resetar a altura do input ao criar novo chat
   };
 
   const handleRemoveFile = () => {
@@ -348,7 +371,7 @@ const Index = () => {
         </header>
 
         {/* Chat Area com scroll - padding top para o header fixo */}
-        <div className="flex-1 flex flex-col pt-20 pb-32">
+        <div className="flex-1 flex flex-col pt-20 pb-52">
           <div className="flex-1 overflow-y-auto px-4">
             {messages.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full">
@@ -389,13 +412,18 @@ const Index = () => {
                     availableModels={availableModels?.modelos || []}
                   />
                 )}
+                {/* Elemento invisível para scroll automático */}
+                <div ref={messagesEndRef} />
               </div>
             )}
           </div>
+        </div>
 
-          {/* Botão New Chat fixo acima do input */}
-          {messages.length > 0 && (
-            <div className="fixed bottom-28 left-1/2 transform -translate-x-1/2 z-40">
+        {/* Input Area Fixo com botão New Chat integrado */}
+        <div className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-t border-border/30">
+          {/* Botão New Chat fixo no topo da área de input */}
+          <div className="max-w-4xl mx-auto px-4 pt-2 relative">
+            <div className="absolute -top-10 left-1/2 transform -translate-x-1/2 z-40">
               <Button
                 onClick={handleNewChat}
                 variant="ghost"
@@ -406,13 +434,9 @@ const Index = () => {
                 New chat
               </Button>
             </div>
-          )}
-        </div>
 
-        {/* Input Area Fixo */}
-        <div className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-t border-border/30">
-          <div className="max-w-4xl mx-auto p-4">
             <ChatInput
+              ref={chatInputRef}
               value={inputValue}
               onChange={setInputValue}
               onSend={handleSendMessage}
@@ -420,7 +444,7 @@ const Index = () => {
               isLoading={isLoading}
               uploadedFile={uploadedFile}
               onRemoveFile={handleRemoveFile}
-              selectedModel={selectedModel}
+              selectedModel={selectedModel || ''}
               availableModels={availableModels?.modelos || []}
               onModelChange={handleModelChange}
             />
