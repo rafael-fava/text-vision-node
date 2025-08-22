@@ -1,8 +1,10 @@
 // components/ChatInput.tsx
-import React, { forwardRef, useImperativeHandle, useState, useRef } from 'react';
+import React, { forwardRef, useImperativeHandle, useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
+import './ChatInput.css';
+
 import {
   Send,
   FileText,
@@ -10,8 +12,6 @@ import {
   Paperclip,
   Mic,
   X,
-  Brain,
-  Search,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -32,6 +32,8 @@ interface ChatInputProps {
   selectedModel?: string;
   availableModels?: ModelInfo[];
   onModelChange?: (modelId: string) => void;
+  centerMode?: boolean;
+  onFocusChange?: (focused: boolean) => void;
 }
 
 export interface ChatInputHandle {
@@ -50,20 +52,48 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
     selectedModel,
     availableModels = [],
     onModelChange = () => { },
+    centerMode = false,
+    onFocusChange,
   }, ref) => {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const [hasInput, setHasInput] = useState(false);
 
-    // Expõe a função resetHeight para o componente pai
     useImperativeHandle(ref, () => ({
       resetHeight: () => {
         if (textareaRef.current) {
           textareaRef.current.style.height = 'auto';
-          textareaRef.current.style.height = '48px'; // Altura inicial
+          textareaRef.current.style.height = centerMode ? '64px' : '48px';
         }
       }
     }));
+
+    const [showScroll, setShowScroll] = useState(false);
+
+    const checkScrollNeeded = () => {
+      if (textareaRef.current) {
+        const needsScroll = textareaRef.current.scrollHeight > textareaRef.current.clientHeight;
+        setShowScroll(needsScroll);
+      }
+    };
+
+    useEffect(() => {
+      checkScrollNeeded();
+      const timeoutId = setTimeout(checkScrollNeeded, 100);
+      return () => clearTimeout(timeoutId);
+    }, [value]);
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+      const inputValue = e.target.value;
+      onChange(inputValue);
+      setHasInput(inputValue.trim().length > 0);
+
+      const textarea = e.target;
+      textarea.style.height = 'auto';
+      textarea.style.height = Math.min(textarea.scrollHeight, centerMode ? 150 : 128) + 'px';
+
+      setTimeout(() => checkScrollNeeded(), 0);
+    };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
       if (e.key === 'Enter' && !e.shiftKey) {
@@ -74,14 +104,12 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
       }
     };
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-      const inputValue = e.target.value;
-      onChange(inputValue);
-      setHasInput(inputValue.trim().length > 0);
+    const handleFocus = () => {
+      if (onFocusChange) onFocusChange(true);
+    };
 
-      const textarea = e.target;
-      textarea.style.height = 'auto';
-      textarea.style.height = Math.min(textarea.scrollHeight, 128) + 'px';
+    const handleBlur = () => {
+      if (onFocusChange) onFocusChange(false);
     };
 
     const handleFileSelect = (accept: string) => {
@@ -110,7 +138,10 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
     };
 
     return (
-      <div className="relative">
+      <div className={cn(
+        "relative",
+        centerMode ? "max-w-2xl mx-auto" : ""
+      )}>
         <input
           ref={fileInputRef}
           type="file"
@@ -118,10 +149,11 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
           onChange={handleFileChange}
         />
 
-        <Card className="mx-auto max-w-4xl mb-5 bg-card border-input shadow-sm border border-border/50">
-          <div className="px-6 py-2  text-xs text-muted-foreground">
+        <Card className={cn(
+          "bg-card border-input shadow-sm border border-border/50",
+          centerMode ? "rounded-xl shadow-lg" : "mb-5"
+        )}>
 
-          </div>
           {uploadedFile && (
             <div className="p-3 border-b border-input">
               <div className="flex items-center gap-2 text-sm">
@@ -139,39 +171,41 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
             </div>
           )}
 
-          <div className="flex gap-3 p-3">
-            <div className="flex gap-1">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 px-2 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
-                title="DeepThink"
-              >
-                <Brain className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 px-2 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
-                title="Search"
-              >
-                <Search className="h-4 w-4" />
-              </Button>
-            </div>
+          {/* Container principal - agora em coluna */}
+          <div className={cn("flex flex-col", centerMode ? "p-8" : "p-3")}>
 
-            <div className="flex-1 relative">
+            {/* Área do textarea - ocupa 100% da largura */}
+            <div className="relative w-full mb-3"> {/* mb-3 para espaçamento abaixo */}
               <Textarea
                 ref={textareaRef}
                 value={value}
                 onChange={handleInputChange}
                 onKeyDown={handleKeyPress}
+                onFocus={handleFocus}
+                onBlur={handleBlur}
                 placeholder="Digite sua mensagem..."
-                className="min-h-[48px] max-h-32 resize-none border-0 focus-visible:ring-0 bg-transparent px-3 py-3 overflow-hidden"
+                className={cn(
+                  "resize-none border-0 focus-visible:ring-0 bg-transparent px-3 overflow-y-auto w-full",
+                  centerMode ? "min-h-[64px] max-h-40 py-4 text-base" : "min-h-[48px] max-h-32 py-3",
+                  showScroll ? "pr-6" : "pr-3"
+                )}
                 rows={1}
+                style={{
+                  scrollbarWidth: 'thin',
+                  scrollbarColor: 'rgba(0, 0, 0, 0.2) transparent'
+                }}
               />
+
+              {/* Indicador visual de scroll */}
+              {showScroll && (
+                <div className="absolute right-2 bottom-2 text-xs text-muted-foreground opacity-70">
+                  ↕
+                </div>
+              )}
             </div>
 
-            <div className="flex items-end gap-1">
+            {/* Botões - agora ficam abaixo em uma linha própria */}
+            <div className="flex items-center justify-end gap-2"> {/* justify-end para alinhar à direita */}
               <Button
                 variant="ghost"
                 size="sm"
@@ -236,4 +270,3 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
     );
   }
 );
-

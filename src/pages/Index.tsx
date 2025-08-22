@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Settings, ChevronDown, RotateCcw } from 'lucide-react';
+import { Settings, ChevronDown, RotateCcw, Plus } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -64,11 +64,13 @@ const Index = () => {
       descricao: string;
     }>
   } | null>(null);
+  const [inputFocused, setInputFocused] = useState(false);
 
   const { toast } = useToast();
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const chatInputRef = useRef<ChatInputHandle>(null); // Ref para o ChatInput
+  const chatInputRef = useRef<ChatInputHandle>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
 
   // Função para resetar a altura do input
   const resetInputHeight = () => {
@@ -85,7 +87,8 @@ const Index = () => {
   // Efeito para rolar sempre que as mensagens mudarem
   useEffect(() => {
     scrollToBottom();
-  }, [messages, isLoading]); // Também rola quando loading muda
+  }, [messages, isLoading]);
+
 
   const ModelCard: React.FC<ModelCardProps> = ({ model, isSelected, onSelect }) => (
     <Card
@@ -213,6 +216,7 @@ const Index = () => {
     setMessages(prev => [...prev, userMessage]);
     setInputValue('');
     setIsLoading(true);
+    setInputFocused(false);
 
     // Resetar a altura do input após enviar a mensagem
     resetInputHeight();
@@ -253,7 +257,8 @@ const Index = () => {
     setInputValue('');
     setUploadedFile(null);
     setCurrentChatId(null);
-    resetInputHeight(); // Resetar a altura do input ao criar novo chat
+    setInputFocused(false);
+    resetInputHeight();
   };
 
   const handleRemoveFile = () => {
@@ -371,11 +376,14 @@ const Index = () => {
         </header>
 
         {/* Chat Area com scroll - padding top para o header fixo */}
-        <div className="flex-1 flex flex-col pt-20 pb-52">
+        <div
+          ref={chatContainerRef}
+          className="flex-1 flex flex-col pt-20 pb-52"
+        >
           <div className="flex-1 overflow-y-auto px-4">
             {messages.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full">
-                <div className="text-center max-w-md mx-auto p-8">
+                <div className={`text-center mb-64 max-w-md mx-auto p-8 transition-all duration-300 ${inputFocused ? 'mt-[0px]' : ''}`}>
                   <img
                     src="/cimabot.png"
                     alt="CIMARobot"
@@ -419,21 +427,22 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Input Area Fixo com botão New Chat integrado */}
-        <div className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-t border-border/30">
-          {/* Botão New Chat fixo no topo da área de input */}
-          <div className="max-w-4xl mx-auto px-4 pt-2 relative">
-            <div className="absolute -top-10 left-1/2 transform -translate-x-1/2 z-40">
-              <Button
-                onClick={handleNewChat}
-                variant="ghost"
-                size="sm"
-                className="flex items-center gap-2 h-9 px-4 rounded-full bg-blue-100/50 hover:bg-blue-100 text-blue-700 border border-blue-200/50 shadow-md"
-              >
-                <RotateCcw className="h-4 w-4" />
-                New chat
-              </Button>
-            </div>
+        {/* Input Area - Posicionamento condicional */}
+        <div className={`fixed ${messages.length === 0 ? 'inset-0 flex items-center justify-center' : 'bottom-0 left-0 right-0'} z-40 pointer-events-none`}>
+          <div className={`${messages.length === 0 ? 'max-w-4xl w-full px-4 pt-20' : 'max-w-4xl mx-auto px-4 pt-2 relative'} pointer-events-auto`}>
+            {messages.length > 0 && (
+              <div className="absolute -top-10 left-1/2 transform -translate-x-1/2 z-40">
+                <Button
+                  onClick={handleNewChat}
+                  variant="ghost"
+                  size="sm"
+                  className="flex items-center gap-2 h-9 px-4 rounded-full bg-blue-100/50 hover:bg-blue-100 text-blue-700 border border-blue-200/50 shadow-md"
+                >
+                  <Plus className="h-4 w-4" />
+                  New chat
+                </Button>
+              </div>
+            )}
 
             <ChatInput
               ref={chatInputRef}
@@ -447,6 +456,8 @@ const Index = () => {
               selectedModel={selectedModel || ''}
               availableModels={availableModels?.modelos || []}
               onModelChange={handleModelChange}
+              centerMode={messages.length === 0}
+              onFocusChange={setInputFocused}
             />
           </div>
         </div>
