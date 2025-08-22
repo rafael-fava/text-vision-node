@@ -270,7 +270,7 @@ const Index = () => {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-subtle">
+      <div className="min-h-screen flex items-center justify-center  bg-background ">
         <Card className="p-8 max-w-md w-full text-center">
           <div className="mb-6">
             <img src="/cimatec.png" alt="CIMAGPT" className="mx-auto h-16" />
@@ -312,7 +312,7 @@ const Index = () => {
                 />
                 <div className="flex flex-col items-start">
                   <img
-                    src="/cimagptlogo.png"
+                    src="/cimagptlogolaranja.png"
                     alt="CIMARobot Logo"
                     className="w-24 h-6"
                   />
