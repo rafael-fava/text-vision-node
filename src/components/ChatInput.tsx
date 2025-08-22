@@ -118,9 +118,9 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
           onChange={handleFileChange}
         />
 
-        <Card className="mx-auto max-w-4xl bg-card border-input shadow-sm border border-border/50">
-          <div className="px-4 py-2 text-xs text-muted-foreground">
-            Mensagem CimaRobot
+        <Card className="mx-auto max-w-4xl mb-5 bg-card border-input shadow-sm border border-border/50">
+          <div className="px-6 py-2  text-xs text-muted-foreground">
+
           </div>
           {uploadedFile && (
             <div className="p-3 border-b border-input">

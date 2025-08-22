@@ -379,10 +379,10 @@ const Index = () => {
                   <img
                     src="/cimabot.png"
                     alt="CIMARobot"
-                    className="h-16 w-16 mx-auto mb-4 object-contain"
+                    className="h-24 w-24 mx-auto mb-4 object-contain"
                   />
                   <h1 className="text-2xl font-bold text-foreground mb-2">
-                    Olá! Eu sou o CIMARobot
+                    Olá! Eu sou o CIMAGPT
                   </h1>
                   <p className="text-muted-foreground">
                     Como posso ajudá-lo hoje? Faça perguntas ou envie documentos para análise.
