@@ -95,7 +95,7 @@ const Index = () => {
     <Card
       onClick={onSelect}
       className={`p-6 cursor-pointer transition-all border-2 flex flex-col h-full ${isSelected
-        ? 'bg-white/50 border-primary shadow-md'
+        ? '/50 border-primary shadow-md'
         : 'bg-transparent border-border/20 hover:border-primary/50 hover:shadow-sm'
         }`}
       style={{ aspectRatio: '1/1' }}
@@ -331,7 +331,7 @@ const Index = () => {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center  bg-background ">
+      <div className="min-h-screen flex items-center justify-center  ">
         <Card className="p-8 max-w-md w-full text-center">
           <div className="mb-6">
             <img src="/cimatec.png" alt="CIMAGPT" className="mx-auto h-16" />
@@ -358,24 +358,26 @@ const Index = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <div className="flex flex-col h-screen max-w-4xl mx-auto w-full">
-        {/* Header Fixo */}
-        <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between p-4 border-b border-border/30 bg-background/95 backdrop-blur-sm">
-          <div className="flex items-center gap-3 max-w-4xl mx-auto w-full justify-between">
+
+    <div className="min-h-screen  flex flex-col">
+      {/* Altere para w-full e max-w-6xl para mais largura */}
+      <div className="flex flex-col h-screen max-w-6xl mx-auto w-full px-6 "> {/* Adicione  aqui */}
+        {/* Header Fixo - ajuste a largura */}
+        <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between p-6 border-b border-border/30 /95 backdrop-blur-sm"> {/* Mude para  */}
+          <div className="flex items-center gap-3 max-w-6xl mx-auto w-full justify-between px-6 "> {/* Adicione  aqui */}
             <div className="flex items-center gap-3">
               <div className="h-6 w-px bg-border/30"></div>
               <div className="flex items-center gap-2">
-                <img
+                {/* <img
                   src="/cimabot.png"
                   alt="CIMARobot"
-                  className="h-12 w-12 object-contain"
-                />
+                  className="h-24 w-24 object-contain"
+                /> */}
                 <div className="flex flex-col items-start">
                   <img
                     src="/cimagptlogolaranja.png"
                     alt="CIMARobot Logo"
-                    className="w-24 h-6"
+                    className="w-48 h-12"
                   />
                   {availableModels?.modelos?.length > 0 && (
                     <Select
@@ -423,7 +425,7 @@ const Index = () => {
                   localStorage.removeItem('authToken');
                   window.location.reload();
                 }}
-                className="text-muted-foreground hover:text-destructive"
+                className="text-muted-foreground hover:text-white"
               >
                 Sair
               </Button>
@@ -436,25 +438,25 @@ const Index = () => {
           ref={chatContainerRef}
           className="flex-1 flex flex-col pt-20 pb-52"
         >
-          <div className="flex-1 overflow-y-auto px-4">
+          <div className="flex-1 overflow-y-auto px-4 "> {/* Adicione  aqui */}
             {messages.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full">
+              <div className="flex flex-col items-center justify-center h-full"> {/* Adicione  aqui */}
                 <div className={`text-center mb-64 max-w-md mx-auto p-4 transition-all duration-300 ${inputFocused ? 'mt-[0px]' : ''}`}>
                   <img
                     src="/cimabot.png"
                     alt="CIMARobot"
                     className="h-24 w-24 mx-auto mb-4 object-contain"
                   />
-                  <h1 className="text-2xl font-bold text-foreground mb-2">
-                    Olá! Eu sou o CIMAGPT
+                  <h1 className="text-3xl font-deepseek-title text-foreground mb-4">
+                    Olá, Eu sou o CimaGPT.
                   </h1>
                   <p className="text-muted-foreground">
-                    Como posso ajudá-lo hoje? Faça perguntas ou envie documentos para análise.
+                    Como posso lhe ajudar hoje?
                   </p>
                 </div>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-4 "> {/* Adicione  aqui */}
                 {messages.map((message) => (
                   <ChatMessage
                     key={message.id}
@@ -484,8 +486,8 @@ const Index = () => {
         </div>
 
         {/* Input Area - Posicionamento condicional */}
-        <div className={`fixed ${messages.length === 0 ? 'inset-0 flex items-center justify-center' : 'bottom-0 left-0 right-0'} z-40 pointer-events-none`}>
-          <div className={`${messages.length === 0 ? 'max-w-4xl w-full px-4 pt-20' : 'max-w-4xl mx-auto px-4 pt-2 relative'} pointer-events-auto`}>
+        <div className={`fixed ${messages.length === 0 ? 'inset-0 flex items-center justify-center' : 'bottom-0 left-0 right-0'} z-40 pointer-events-none `}> {/* Adicione  aqui */}
+          <div className={`${messages.length === 0 ? 'max-w-4xl w-full px-6 pt-20' : 'max-w-4xl mx-auto px-6 pt-2 relative'} pointer-events-auto `}> {/* Adicione  aqui */}
             {messages.length > 0 && (
               <div className="absolute -top-10 left-1/2 transform -translate-x-1/2 z-40">
                 <Button

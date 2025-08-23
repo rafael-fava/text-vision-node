@@ -141,8 +141,8 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
 
     return (
       <div className={cn(
-        "relative",
-        centerMode ? "max-w-2xl mx-auto" : ""
+        "relative w-full font-inter", // Adicione font-inter e w-full aqui
+        centerMode ? "max-w-4xl mx-auto" : "" // Aumente para max-w-4xl
       )}>
         <input
           ref={fileInputRef}
@@ -152,13 +152,13 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
         />
 
         <Card className={cn(
-          "bg-card border-input shadow-sm border border-border/50",
-          centerMode ? "rounded-xl shadow-lg" : "mb-5"
+          "bg-[#f5f5f5] border-[#e0e0e0] shadow-sm border border-border/50",
+          centerMode ? "rounded-3xl shadow-lg" : "mb-5 rounded-3xl"
         )}>
 
           {uploadedFile && (
-            <div className="p-3 border-b border-input">
-              <div className="flex items-center gap-2 text-sm">
+            <div className="p-3 border-b border-[#e0e0e0]">
+              <div className="flex items-center gap-2 text-sm font-inter"> {/* Adicione font-inter aqui */}
                 {getFileIcon(uploadedFile)}
                 <span className="flex-1 truncate">{uploadedFile.name}</span>
                 <Button
@@ -173,11 +173,11 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
             </div>
           )}
 
-          {/* Container principal - agora em coluna */}
-          <div className={cn("flex flex-col", centerMode ? "p-8" : "p-3")}>
+          {/* Container principal */}
+          <div className={cn("flex flex-col", centerMode ? "p-3" : "p-3")}>
 
-            {/* Área do textarea - ocupa 100% da largura */}
-            <div className="relative w-full mb-3"> {/* mb-3 para espaçamento abaixo */}
+            {/* Área do textarea */}
+            <div className="relative w-full mb-3">
               <Textarea
                 ref={textareaRef}
                 value={value}
@@ -187,7 +187,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
                 onBlur={handleBlur}
                 placeholder="Digite sua mensagem..."
                 className={cn(
-                  "resize-none border-0 focus-visible:ring-0 bg-transparent px-3 overflow-y-auto w-full",
+                  "resize-none border-0 focus-visible:ring-0 bg-transparent px-3 overflow-y-auto w-full rounded-xl font-inter", // Adicione font-inter aqui
                   centerMode ? "min-h-[64px] max-h-40 py-4 text-base" : "min-h-[48px] max-h-32 py-3",
                   showScroll ? "pr-6" : "pr-3"
                 )}
@@ -200,20 +200,20 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
 
               {/* Indicador visual de scroll */}
               {showScroll && (
-                <div className="absolute right-2 bottom-2 text-xs text-muted-foreground opacity-70">
+                <div className="absolute right-2 bottom-2 text-xs text-muted-foreground opacity-70 font-inter"> {/* Adicione font-inter aqui */}
                   ↕
                 </div>
               )}
             </div>
 
-            {/* Botões - agora ficam abaixo em uma linha própria */}
-            <div className="flex items-center justify-end gap-2"> {/* justify-end para alinhar à direita */}
+            {/* Botões */}
+            <div className="flex items-center justify-end gap-2">
               <Button
                 variant="ghost"
                 size="sm"
                 disabled={isLoading || isFileLoading}
                 onClick={() => handleFileSelect('.pdf')}
-                className="h-8 w-8 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
+                className="h-8 w-8 p-0 rounded-md hover:bg-[#e8e8e8] text-[#666666] hover:text-foreground font-inter" // Adicione font-inter aqui
                 title="Anexar PDF"
               >
                 <FileText className="h-4 w-4" />
@@ -224,7 +224,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
                 size="sm"
                 disabled={isLoading || isFileLoading}
                 onClick={() => handleFileSelect('image/*')}
-                className="h-8 w-8 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
+                className="h-8 w-8 p-0 rounded-md hover:bg-[#e8e8e8] text-[#666666] hover:text-foreground font-inter" // Adicione font-inter aqui
                 title="Anexar Imagem"
               >
                 <ImageIcon className="h-4 w-4" />
@@ -235,7 +235,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
                 size="sm"
                 disabled={isLoading || isFileLoading}
                 onClick={() => handleFileSelect('*/*')}
-                className="h-8 w-8 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
+                className="h-8 w-8 p-0 rounded-md hover:bg-[#e8e8e8] text-[#666666] hover:text-foreground font-inter" // Adicione font-inter aqui
                 title="Anexar Arquivo"
               >
                 <Paperclip className="h-4 w-4" />
@@ -245,7 +245,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
                 variant="ghost"
                 size="sm"
                 disabled={isLoading || isFileLoading}
-                className="h-8 w-8 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
+                className="h-8 w-8 p-0 rounded-md hover:bg-[#e8e8e8] text-[#666666] hover:text-foreground font-inter" // Adicione font-inter aqui
                 title="Gravar áudio"
               >
                 <Mic className="h-4 w-4" />
@@ -261,10 +261,10 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
                 disabled={!hasInput || isLoading}
                 size="sm"
                 className={cn(
-                  "h-8 w-8 p-0 rounded-md transition-colors duration-200",
+                  "h-8 w-8 p-0 rounded-xl transition-colors duration-200 font-inter", // Adicione font-inter aqui
                   !hasInput || isLoading
-                    ? "opacity-50 cursor-not-allowed bg-muted hover:bg-muted text-muted-foreground"
-                    : "bg-foreground hover:bg-foreground/90 text-background"
+                    ? "opacity-50 cursor-not-allowed bg-[#e8e8e8] hover:bg-[#e8e8e8] text-[#999999]"
+                    : "bg-[#40414f] hover:bg-[#2d2e3a] text-white"
                 )}
               >
                 <Send className="h-4 w-4" />

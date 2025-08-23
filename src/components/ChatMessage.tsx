@@ -1,3 +1,4 @@
+// components/ChatMessage.tsx
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -56,7 +57,7 @@ export const ChatMessage = ({
 
   return (
     <div className={cn(
-      "flex gap-4 p-6",
+      "flex gap-4 p-6 font-inter", // Adicione font-inter aqui
       role === 'user' ? "bg-transparent justify-end" : "bg-transparent justify-start"
     )}>
       {role === 'assistant' && (
@@ -75,12 +76,12 @@ export const ChatMessage = ({
         "min-w-0 max-w-[80%]",
         role === 'user' ? "order-1" : "flex-1"
       )}>
-        <div className="flex items-center gap-2 mb-2">
+        <div className="flex items-center gap-2 mb-2 font-inter"> {/* Adicione font-inter aqui */}
           <span className="font-medium text-sm">
             {role === 'assistant' ? 'CIMARobot' : 'Você'}
           </span>
           {currentModel && role === 'assistant' && (
-            <Badge variant="outline" className="h-5 text-xs px-1.5">
+            <Badge variant="outline" className="h-5 text-xs px-1.5 font-inter"> {/* Adicione font-inter aqui */}
               <div className="flex items-center gap-1">
                 {currentModel.nome_original.includes('mini') ? (
                   <Zap className="h-3 w-3 text-yellow-500" />
@@ -92,7 +93,7 @@ export const ChatMessage = ({
             </Badge>
           )}
           {timestamp && (
-            <span className="text-xs text-muted-foreground">
+            <span className="text-xs text-muted-foreground font-inter"> {/* Adicione font-inter aqui */}
               {timestamp.toLocaleTimeString('pt-BR', {
                 hour: '2-digit',
                 minute: '2-digit'
@@ -102,7 +103,7 @@ export const ChatMessage = ({
         </div>
 
         {file && (
-          <Card className="mb-3 p-3 bg-card border-input max-w-sm">
+          <Card className="mb-3 p-3 bg-card border-input max-w-sm font-inter"> {/* Adicione font-inter aqui */}
             <div className="flex items-center gap-2">
               {getFileIcon(file)}
               <div className="flex-1 min-w-0">
@@ -115,7 +116,7 @@ export const ChatMessage = ({
                 variant="ghost"
                 size="sm"
                 onClick={handleDownload}
-                className="h-8 w-8 p-0"
+                className="h-8 w-8 p-0 font-inter" // Adicione font-inter aqui
               >
                 <Download className="h-3 w-3" />
               </Button>
@@ -123,7 +124,7 @@ export const ChatMessage = ({
           </Card>
         )}
 
-        <div className="prose prose-sm max-w-none">
+        <div className="prose prose-sm max-w-none font-inter"> {/* Adicione font-inter aqui */}
           {isTyping ? (
             <div className="flex items-center gap-1 text-muted-foreground">
               <span>Digitando</span>
@@ -135,9 +136,9 @@ export const ChatMessage = ({
             </div>
           ) : (
             <div className={cn(
-              "whitespace-pre-wrap text-sm rounded-lg p-3",
-              role === 'user' 
-                ? "bg-blue-100 text-blue-900 max-w-fit ml-auto" 
+              "whitespace-pre-wrap text-sm rounded-lg p-3 font-inter", // Adicione font-inter aqui
+              role === 'user'
+                ? "bg-blue-100 text-gray-900 max-w-fit ml-auto"
                 : "bg-transparent"
             )}>
               {content}
@@ -146,12 +147,12 @@ export const ChatMessage = ({
         </div>
 
         {content && !isTyping && (
-          <div className="flex items-center gap-1 mt-2">
+          <div className="flex items-center gap-1 mt-2 font-inter"> {/* Adicione font-inter aqui */}
             <Button
               variant="ghost"
               size="sm"
               onClick={handleCopy}
-              className="h-6 w-6 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
+              className="h-6 w-6 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground font-inter" // Adicione font-inter aqui
               title="Copiar"
             >
               <Copy className="h-3 w-3" />
@@ -160,7 +161,7 @@ export const ChatMessage = ({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-6 w-6 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground"
+                className="h-6 w-6 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground font-inter" // Adicione font-inter aqui
                 title="Editar"
               >
                 <Edit className="h-3 w-3" />
