@@ -3,8 +3,9 @@ import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { User, Copy, Download, FileText, Zap, Rocket, Image as ImageIcon, Edit } from 'lucide-react';
+import { User, Copy, Download, FileText, Image as ImageIcon, Edit } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Zap, DollarSign, Brain, Sparkles } from 'lucide-react';
 
 interface ChatMessageProps {
   role: 'user' | 'assistant';
@@ -53,20 +54,21 @@ export const ChatMessage = ({
     return <FileText className="h-4 w-4 text-blue-500" />;
   };
 
+
   const currentModel = availableModels.find(model => model.nome_original === selectedModel);
 
   return (
     <div className={cn(
-      "flex gap-4 p-6 font-inter", // Adicione font-inter aqui
+      "flex gap-4 p-6 font-inter",
       role === 'user' ? "bg-transparent justify-end" : "bg-transparent justify-start"
     )}>
       {role === 'assistant' && (
         <div className="flex-shrink-0">
-          <div className="w-8 h-8 rounded-full flex items-center justify-center">
+          <div className="w-12 h-12 rounded-full flex items-center justify-center">
             <img
               src="/cimabot.png"
               alt="CIMARobot"
-              className="w-6 h-6 object-contain"
+              className="w-24 h-24 object-contain"
             />
           </div>
         </div>
@@ -76,24 +78,13 @@ export const ChatMessage = ({
         "min-w-0 max-w-[80%]",
         role === 'user' ? "order-1" : "flex-1"
       )}>
-        <div className="flex items-center gap-2 mb-2 font-inter"> {/* Adicione font-inter aqui */}
+        <div className="flex items-center gap-2 mb-2 font-inter">
           <span className="font-medium text-sm">
-            {role === 'assistant' ? 'CIMARobot' : 'Você'}
+            {role === 'assistant' ? 'CimaGPT' : 'Você'}
           </span>
-          {currentModel && role === 'assistant' && (
-            <Badge variant="outline" className="h-5 text-xs px-1.5 font-inter"> {/* Adicione font-inter aqui */}
-              <div className="flex items-center gap-1">
-                {currentModel.nome_original.includes('mini') ? (
-                  <Zap className="h-3 w-3 text-yellow-500" />
-                ) : (
-                  <Rocket className="h-3 w-3 text-purple-500" />
-                )}
-                <span>{currentModel.nome_fantasia}</span>
-              </div>
-            </Badge>
-          )}
+
           {timestamp && (
-            <span className="text-xs text-muted-foreground font-inter"> {/* Adicione font-inter aqui */}
+            <span className="text-xs text-muted-foreground font-inter">
               {timestamp.toLocaleTimeString('pt-BR', {
                 hour: '2-digit',
                 minute: '2-digit'
@@ -103,7 +94,7 @@ export const ChatMessage = ({
         </div>
 
         {file && (
-          <Card className="mb-3 p-3 bg-card border-input max-w-sm font-inter"> {/* Adicione font-inter aqui */}
+          <Card className="mb-3 p-3 bg-card border-input max-w-sm font-inter">
             <div className="flex items-center gap-2">
               {getFileIcon(file)}
               <div className="flex-1 min-w-0">
@@ -116,7 +107,7 @@ export const ChatMessage = ({
                 variant="ghost"
                 size="sm"
                 onClick={handleDownload}
-                className="h-8 w-8 p-0 font-inter" // Adicione font-inter aqui
+                className="h-8 w-8 p-0 font-inter"
               >
                 <Download className="h-3 w-3" />
               </Button>
@@ -124,7 +115,7 @@ export const ChatMessage = ({
           </Card>
         )}
 
-        <div className="prose prose-sm max-w-none font-inter"> {/* Adicione font-inter aqui */}
+        <div className="prose prose-sm max-w-none font-inter">
           {isTyping ? (
             <div className="flex items-center gap-1 text-muted-foreground">
               <span>Digitando</span>
@@ -136,9 +127,9 @@ export const ChatMessage = ({
             </div>
           ) : (
             <div className={cn(
-              "whitespace-pre-wrap text-sm rounded-lg p-3 font-inter", // Adicione font-inter aqui
+              "whitespace-pre-wrap text-sm rounded-lg p-3 font-inter",
               role === 'user'
-                ? "bg-blue-100 text-gray-900 max-w-fit ml-auto"
+                ? "bg-user text-gray-900 max-w-fit ml-auto"
                 : "bg-transparent"
             )}>
               {content}
@@ -147,12 +138,12 @@ export const ChatMessage = ({
         </div>
 
         {content && !isTyping && (
-          <div className="flex items-center gap-1 mt-2 font-inter"> {/* Adicione font-inter aqui */}
+          <div className="flex items-center gap-1 mt-2 font-inter">
             <Button
               variant="ghost"
               size="sm"
               onClick={handleCopy}
-              className="h-6 w-6 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground font-inter" // Adicione font-inter aqui
+              className="h-6 w-6 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground font-inter"
               title="Copiar"
             >
               <Copy className="h-3 w-3" />
@@ -161,7 +152,7 @@ export const ChatMessage = ({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-6 w-6 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground font-inter" // Adicione font-inter aqui
+                className="h-6 w-6 p-0 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground font-inter"
                 title="Editar"
               >
                 <Edit className="h-3 w-3" />

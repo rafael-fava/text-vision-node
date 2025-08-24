@@ -26,6 +26,16 @@
         font-weight: 300;
         letter-spacing: -0.01em;
     }
+
+    .font-deepseek-small {
+        font-family: "Inter", system-ui, -apple-system, "system-ui", "Segoe UI",
+            Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Oxygen,
+            "Open Sans", sans-serif;
+        font-feature-settings: "cv11", "ss01";
+        font-variation-settings: "opsz" auto;
+        font-weight: 200;
+        letter-spacing: -0.01em;
+    }
 }
 
 @layer base {
@@ -280,4 +290,20 @@
     .glow-effect:hover::after {
         @apply opacity-20;
     }
+}
+
+.mb-60 {
+    margin-bottom: 14rem;
+}
+
+.bg-outlook {
+    background: #3974b8f0;
+}
+
+.bg-login {
+    background-color: #008cd2d2;
+}
+
+.bg-user {
+    background-color: #008cd234;
 }

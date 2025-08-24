@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Settings, ChevronDown, RotateCcw, Plus } from 'lucide-react';
+import { Settings, ChevronDown, DollarSign, RotateCcw, Plus, Sparkles, Check, Zap, Rocket, Brain } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -66,12 +66,27 @@ const Index = () => {
   } | null>(null);
   const [inputFocused, setInputFocused] = useState(false);
   const [isFileLoading, setIsFileLoading] = useState(false);
+  const [isModelSelectorOpen, setIsModelSelectorOpen] = useState(false);
 
   const { toast } = useToast();
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatInputRef = useRef<ChatInputHandle>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const modelSelectorRef = useRef<HTMLDivElement>(null);
+
+
+  // Função para retornar o ícone baseado no modelo específico
+  const getModelIcon = (modelName: string) => {
+    if (modelName === 'gpt-4o-mini') {
+      return <Zap className="h-4 w-4 text-yellow-500" />;
+    } else if (modelName === 'gpt-4.1-mini') {
+      return <DollarSign className="h-4 w-4 text-purple-500" />;
+    } else if (modelName === 'gpt-4.1') { // Substitua pelo nome real do seu terceiro modelo
+      return <Brain className="h-4 w-4 text-blue-500" />;
+    }
+    return <Sparkles className="h-4 w-4 text-primary" />;
+  };
 
   // Função para resetar a altura do input
   const resetInputHeight = () => {
@@ -85,24 +100,50 @@ const Index = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
+  // Fechar seletor de modelo ao clicar fora
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (modelSelectorRef.current && !modelSelectorRef.current.contains(event.target as Node)) {
+        setIsModelSelectorOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
   // Efeito para rolar sempre que as mensagens mudarem
   useEffect(() => {
     scrollToBottom();
   }, [messages, isLoading]);
 
-
-  const ModelCard: React.FC<ModelCardProps> = ({ model, isSelected, onSelect }) => (
-    <Card
+  const ModelOption: React.FC<{ model: any, isSelected: boolean, onSelect: () => void }> = ({ model, isSelected, onSelect }) => (
+    <div
       onClick={onSelect}
-      className={`p-6 cursor-pointer transition-all border-2 flex flex-col h-full ${isSelected
-        ? '/50 border-primary shadow-md'
-        : 'bg-transparent border-border/20 hover:border-primary/50 hover:shadow-sm'
+      className={`flex items-start p-3 cursor-pointer rounded-lg transition-colors ${isSelected
+        ? 'bg-primary/10 border border-primary/20'
+        : 'hover:bg-accent'
         }`}
-      style={{ aspectRatio: '1/1' }}
     >
-      <h3 className="font-medium text-lg mb-2">{model.nome_fantasia}</h3>
-      <p className="text-sm text-muted-foreground flex-grow">{model.descricao}</p>
-    </Card>
+      <div className="flex-shrink-0 mt-0.5">
+        {isSelected ? (
+          <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+            <Check className="h-3 w-3 text-primary-foreground" />
+          </div>
+        ) : (
+          <div className="w-5 h-5 rounded-full border border-border" />
+        )}
+      </div>
+      <div className="ml-3 flex-1">
+        <div className="flex items-center">
+          <Sparkles className="h-4 w-4 text-primary mr-2" />
+          <span className="font-medium">{model.nome_fantasia}</span>
+        </div>
+        <p className="text-sm text-muted-foreground mt-1">{model.descricao}</p>
+      </div>
+    </div>
   );
 
   const loadInitialData = async () => {
@@ -152,14 +193,16 @@ const Index = () => {
 
   const handleModelChange = async (modelId: string) => {
     setSelectedModel(modelId);
+    setIsModelSelectorOpen(false);
+
     if (availableModels?.modelos) {
       const model = availableModels.modelos.find(m => m.nome_original === modelId);
-      if (model) {
-        toast({
-          title: `Modelo alterado para ${model.nome_fantasia}`,
-          description: model.descricao,
-        });
-      }
+      // if (model) {
+      //   toast({
+      //     title: `Modelo alterado para ${model.nome_fantasia}`,
+      //     description: model.descricao,
+      //   });
+      // }
     }
   };
 
@@ -323,7 +366,7 @@ const Index = () => {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center ">
         <LoadingSpinner />
       </div>
     );
@@ -331,24 +374,24 @@ const Index = () => {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center  ">
-        <Card className="p-8 max-w-md w-full text-center">
+      <div className="min-h-screen flex items-center justify-center  bg-login ">
+        <Card className="p-8 max-w-md w-full text-center ">
           <div className="mb-6">
-            <img src="/cimatec.png" alt="CIMAGPT" className="mx-auto h-16" />
+            <img src="/fieb.png" alt="CIMAGPT" className="mx-auto h-24" />
           </div>
-          <h1 className="text-2xl font-bold mb-4">Bem-vindo ao CIMAGPT</h1>
+          <h1 className="text-2xl font-bold  mb-4 text-black font-deepseek-title">Bem-vindo ao CIMAGPT</h1>
           <p className="text-muted-foreground mb-6">
             Por favor, faça login para acessar o sistema de IA.
           </p>
           <Button
             onClick={loginWithRedirect}
-            className="w-full bg-slate-500 hover:bg-neutral-400"
+            className="w-full bg-login hover:bg-[#164194]"
             size="lg"
           >
             <img
               src="/microsoft-logo.png"
               alt="Microsoft"
-              className="h-4 mr-2"
+              className="h-4 mr-2 "
             />
             Entrar com Microsoft
           </Button>
@@ -358,64 +401,76 @@ const Index = () => {
   }
 
   return (
-
-    <div className="min-h-screen  flex flex-col">
-      {/* Altere para w-full e max-w-6xl para mais largura */}
-      <div className="flex flex-col h-screen max-w-6xl mx-auto w-full px-6 "> {/* Adicione  aqui */}
-        {/* Header Fixo - ajuste a largura */}
-        <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between p-6 border-b border-border/30 /95 backdrop-blur-sm"> {/* Mude para  */}
-          <div className="flex items-center gap-3 max-w-6xl mx-auto w-full justify-between px-6 "> {/* Adicione  aqui */}
+    <div className="min-h-screen flex flex-col ">
+      <div className="flex flex-col h-screen max-w-6xl mx-auto w-full px-4">
+        {/* Header Fixo */}
+        <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between pt-2 pb-2 border-b border-border/30 bg-white ">
+          <div className="flex items-center gap-3 max-w-6xl mx-auto w-full justify-between px-6">
             <div className="flex items-center gap-3">
-              <div className="h-6 w-px bg-border/30"></div>
               <div className="flex items-center gap-2">
-                {/* <img
-                  src="/cimabot.png"
-                  alt="CIMARobot"
-                  className="h-24 w-24 object-contain"
-                /> */}
                 <div className="flex flex-col items-start">
                   <img
-                    src="/cimagptlogolaranja.png"
-                    alt="CIMARobot Logo"
-                    className="w-48 h-12"
+                    src="/cimagp-final.png"
+                    alt="CIMAGPT Logo"
+                    className="w-36 h-8 mb-1"
                   />
-                  {availableModels?.modelos?.length > 0 && (
-                    <Select
-                      value={selectedModel || ''}
-                      onValueChange={handleModelChange}
+
+                  {/* Seletor de Modelo Elegante sem Modal */}
+                  <div className="relative" ref={modelSelectorRef}>
+                    <Button
+                      variant="outline"
+                      className="h-6 w-200 pl-2 pr-2 text-xs rounded-full flex items-center gap-2 border-border/50 bg-white hover:bg-transparent hover:text-foreground text-sm text-black font-deepseek-small"
+                      onClick={() => setIsModelSelectorOpen(!isModelSelectorOpen)}
                     >
-                      <SelectTrigger className="h-6 pl-2 pr-7 text-xs w-auto rounded-full hover:bg-primary/10 border-border/30 bg-transparent">
-                        <div className="flex items-center gap-1 relative pr-4">
-                          <span className="truncate text-muted-foreground">
-                            {availableModels.modelos.find(m => m.nome_original === selectedModel)?.nome_fantasia || 'Selecione'}
-                          </span>
-                          <ChevronDown className="h-3 w-3 opacity-50" />
-                        </div>
-                      </SelectTrigger>
-                      <SelectContent className="bg-background border border-border shadow-lg">
-                        {availableModels.modelos.map(model => (
-                          <SelectItem
-                            key={model.nome_original}
-                            value={model.nome_original}
-                            className="text-sm"
-                          >
-                            <div className="flex flex-col">
-                              <span className="font-medium">{model.nome_fantasia}</span>
-                              <span className="text-xs text-muted-foreground">
-                                {model.descricao}
-                              </span>
-                            </div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
+                      {selectedModel ? getModelIcon(selectedModel) : <Sparkles className="h-3 w-3 text-primary" />}
+                      <span className="max-w-[120px] truncate">
+                        {availableModels?.modelos?.find(m => m.nome_original === selectedModel)?.nome_fantasia || 'Selecione um modelo'}
+                      </span>
+                      <ChevronDown className={`h-3 w-3 opacity-50 transition-transform ${isModelSelectorOpen ? 'rotate-180' : ''}`} />
+                    </Button>
+
+                    {isModelSelectorOpen && (
+                      <Card className="absolute rounded-3xl top-full left-0 mt-1 w-80 p-1 z-50 shadow-lg border-border/50 bg-background text-sm text-black font-deepseek-small">
+                        <ScrollArea className="h-fit max-h-64">
+                          <div className="space-y-0.5">
+                            {availableModels?.modelos?.map(model => (
+                              <div
+                                key={model.nome_original}
+                                onClick={() => handleModelChange(model.nome_original)}
+                                className={`flex items-center p-2 cursor-pointer rounded-md transition-colors ${selectedModel === model.nome_original
+                                  ? 'bg-primary/10'
+                                  : 'hover:bg-white'
+                                  }`}
+                              >
+                                <div className="flex-shrink-0 mr-2">
+                                  {selectedModel === model.nome_original ? (
+                                    <div className="w-4 h-4 rounded-full bg-primary flex items-center justify-center">
+                                      <Check className="h-3 w-3 text-primary-foreground" />
+                                    </div>
+                                  ) : (
+                                    <div className="w-4 h-4 rounded-full border border-border" />
+                                  )}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center">
+                                    {getModelIcon(model.nome_original)}
+                                    <span className="text-xs text-black font-deepseek-small truncate ml-1.5">{model.nome_fantasia}</span>
+                                  </div>
+                                  <p className="text-xs text-muted-foreground truncate mt-0.5 text-black font-deepseek-small">{model.descricao}</p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </ScrollArea>
+                      </Card>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="text-sm text-muted-foreground">
+              <div className="text-sm text-black font-deepseek-small">
                 Bem-vindo, {user?.name || 'Usuário'}
               </div>
               <Button
@@ -425,7 +480,7 @@ const Index = () => {
                   localStorage.removeItem('authToken');
                   window.location.reload();
                 }}
-                className="text-muted-foreground hover:text-white"
+                className="text-black font-deepseek-small hover:text-white hover:bg-[#e84910]"
               >
                 Sair
               </Button>
@@ -433,15 +488,15 @@ const Index = () => {
           </div>
         </header>
 
-        {/* Chat Area com scroll - padding top para o header fixo */}
+        {/* Resto do código permanece igual */}
         <div
           ref={chatContainerRef}
           className="flex-1 flex flex-col pt-20 pb-52"
         >
-          <div className="flex-1 overflow-y-auto px-4 "> {/* Adicione  aqui */}
+          <div className="flex-1 overflow-y-auto px-4">
             {messages.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full"> {/* Adicione  aqui */}
-                <div className={`text-center mb-64 max-w-md mx-auto p-4 transition-all duration-300 ${inputFocused ? 'mt-[0px]' : ''}`}>
+              <div className="flex flex-col items-center justify-center h-full">
+                <div className={`text-center mb-60 max-w-md mx-auto p-2 transition-all duration-300 ${inputFocused ? 'mt-[0px]' : ''}`}>
                   <img
                     src="/cimabot.png"
                     alt="CIMARobot"
@@ -456,7 +511,7 @@ const Index = () => {
                 </div>
               </div>
             ) : (
-              <div className="space-y-4 "> {/* Adicione  aqui */}
+              <div className="space-y-4">
                 {messages.map((message) => (
                   <ChatMessage
                     key={message.id}
@@ -478,16 +533,15 @@ const Index = () => {
                     availableModels={availableModels?.modelos || []}
                   />
                 )}
-                {/* Elemento invisível para scroll automático */}
                 <div ref={messagesEndRef} />
               </div>
             )}
           </div>
         </div>
 
-        {/* Input Area - Posicionamento condicional */}
-        <div className={`fixed ${messages.length === 0 ? 'inset-0 flex items-center justify-center' : 'bottom-0 left-0 right-0'} z-40 pointer-events-none `}> {/* Adicione  aqui */}
-          <div className={`${messages.length === 0 ? 'max-w-4xl w-full px-6 pt-20' : 'max-w-4xl mx-auto px-6 pt-2 relative'} pointer-events-auto `}> {/* Adicione  aqui */}
+        {/* Input Area */}
+        <div className={`fixed ${messages.length === 0 ? 'inset-0 flex items-center justify-center' : 'bottom-0 left-0 right-0'} z-40 pointer-events-none`}>
+          <div className={`${messages.length === 0 ? 'max-w-4xl w-full px-6 pt-20' : 'max-w-4xl mx-auto px-6 pt-2 relative'} pointer-events-auto`}>
             {messages.length > 0 && (
               <div className="absolute -top-10 left-1/2 transform -translate-x-1/2 z-40">
                 <Button
@@ -510,7 +564,7 @@ const Index = () => {
               onSend={handleSendMessage}
               onFileUpload={handleFileUpload}
               isLoading={isLoading}
-              isFileLoading={isFileLoading} // ← Adicione esta linha
+              isFileLoading={isFileLoading}
               uploadedFile={uploadedFile}
               onRemoveFile={handleRemoveFile}
               selectedModel={selectedModel || ''}
