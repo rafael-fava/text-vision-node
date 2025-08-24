@@ -141,7 +141,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
 
     return (
       <div className={cn(
-        "relative w-full font-inter", // Adicione font-inter e w-full aqui
+        "relative w-full font-deepseek", // Adicione font-inter e w-full aqui
         centerMode ? "max-w-4xl mx-auto" : "" // Aumente para max-w-4xl
       )}>
         <input
