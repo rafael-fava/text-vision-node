@@ -502,7 +502,7 @@ const Index = () => {
                     alt="CIMARobot"
                     className="h-24 w-24 mx-auto mb-4 object-contain"
                   />
-                  <h1 className="text-3xl font-deepseek-title text-foreground mb-4">
+                  <h1 className="text-3xl text-deepseek-body italic text-foreground mb-4">
                     Olá, Eu sou o CimaGPT.
                   </h1>
                   <p className="text-muted-foreground">
