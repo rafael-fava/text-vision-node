@@ -152,8 +152,8 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
         />
 
         <Card className={cn(
-          "bg-[#f5f5f5] border-[#e0e0e0] shadow-sm border border-border/50",
-          centerMode ? "rounded-3xl shadow-lg" : "mb-5 rounded-3xl"
+          "bg-[#f3f2f2] border-[#e0e0e0] shadow-2xl border border-border/10",
+          centerMode ? "rounded-3xl " : "mb-5 rounded-3xl"
         )}>
 
           {uploadedFile && (

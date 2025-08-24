@@ -401,9 +401,9 @@ const Index = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#212121]">
+    <div className="min-h-screen flex flex-col ">
       {/* Header Fixo */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-[#212121]/80 backdrop-blur-md border-b border-white/10">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-transparent backdrop-blur-md border-b border-white/10">
         <div className="flex items-center gap-3 max-w-4xl mx-auto w-full justify-between px-6 py-3">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
@@ -472,7 +472,8 @@ const Index = () => {
       {/* Container Principal - Entre Header e Input */}
       <div className="flex flex-col h-screen">
         {/* Área de Chat - Contida entre header e input */}
-        <div className="flex-1 flex flex-col mt-20 mb-32 max-w-4xl mx-auto w-full px-4 overflow-hidden">
+        <div className="flex-1 flex flex-col mt-24 mb-52 max-w-4xl mx-auto w-full px-4 overflow-hidden">
+
           <div className="flex-1 overflow-y-auto">
             {messages.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full">
@@ -491,7 +492,7 @@ const Index = () => {
                 </div>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-4 overflow-hidden"> {/* Adicione overflow-hidden aqui */}
                 {messages.map((message) => (
                   <ChatMessage
                     key={message.id}
