@@ -374,18 +374,18 @@ const Index = () => {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center  bg-login ">
+      <div className="min-h-screen flex items-center justify-center  bg-azulclaro ">
         <Card className="p-8 max-w-md w-full text-center ">
           <div className="mb-6">
             <img src="/fieb.png" alt="CIMAGPT" className="mx-auto h-24" />
           </div>
-          <h1 className="text-2xl font-bold  mb-4 text-black font-deepseek-title">Bem-vindo ao CIMAGPT</h1>
+          <h1 className="text-2xl font-semibold  mb-4 text-black font-deepseek">Bem-vindo ao CIMAGPT</h1>
           <p className="text-muted-foreground mb-6">
             Por favor, faça login para acessar o sistema de IA.
           </p>
           <Button
             onClick={loginWithRedirect}
-            className="w-full bg-login hover:bg-[#164194]"
+            className="w-full bg-azulcimatec hover:bg-[#164194]"
             size="lg"
           >
             <img
@@ -402,10 +402,10 @@ const Index = () => {
 
   return (
     <div className="min-h-screen flex flex-col ">
-      <div className="flex flex-col h-screen max-w-6xl mx-auto w-full px-4">
+      <div className="flex flex-col h-screen max-w-4xl mx-auto w-full px-4">
         {/* Header Fixo */}
-        <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between pt-2 pb-2 border-b border-border/30 bg-white ">
-          <div className="flex items-center gap-3 max-w-6xl mx-auto w-full justify-between px-6">
+        <header className="fixed top-0 left-0  bg-white right-0 z-50 flex items-center justify-between pt-2 pb-2 border-b border-border/30  ">
+          <div className="flex items-center gap-3 max-w-4xl mx-auto w-full justify-between px-6">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
                 <div className="flex flex-col items-start">
@@ -419,7 +419,7 @@ const Index = () => {
                   <div className="relative" ref={modelSelectorRef}>
                     <Button
                       variant="outline"
-                      className="h-6 w-200 pl-2 pr-2 text-xs rounded-full flex items-center gap-2 border-border/50 bg-white hover:bg-transparent hover:text-foreground text-sm text-black font-deepseek-small"
+                      className="h-6 w-200 pl-2 pr-2 text-xs rounded-full flex items-center gap-2 border-border/50 bg-transparent hover:bg-transparent hover:text-foreground text-sm text-black font-deepseek-small"
                       onClick={() => setIsModelSelectorOpen(!isModelSelectorOpen)}
                     >
                       {selectedModel ? getModelIcon(selectedModel) : <Sparkles className="h-3 w-3 text-primary" />}
@@ -480,7 +480,7 @@ const Index = () => {
                   localStorage.removeItem('authToken');
                   window.location.reload();
                 }}
-                className="text-black font-deepseek-small hover:text-white hover:bg-[#e84910]"
+                className="text-white font-deepseek-small hover:text-white bg-azulcimatec"
               >
                 Sair
               </Button>
@@ -548,11 +548,11 @@ const Index = () => {
                   onClick={handleCreateNewChat}
                   variant="ghost"
                   size="sm"
-                  className="flex items-center gap-2 h-9 px-4 rounded-full bg-blue-100/50 hover:bg-blue-100 text-blue-700 border border-blue-200/50 shadow-md"
+                  className="flex items-center gap-2 h-9 px-4 rounded-full bg-azulcimatec  text-white border border-blue-200/50 shadow-md"
                   disabled={isLoading}
                 >
                   <Plus className="h-4 w-4" />
-                  {isLoading ? "Criando..." : "New chat"}
+                  {isLoading ? "Criando..." : "Novo chat"}
                 </Button>
               </div>
             )}

@@ -1,39 +1,119 @@
+/* Import das fonts do Google */
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Cantarell:wght@400;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&display=swap");
 
+/* Font-face para Noto Sans */
+@font-face {
+    font-family: "Noto Sans";
+    src: url("/fonts/noto-sans/NotoSans-Light.woff2") format("woff2");
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    src: url("/fonts/noto-sans/NotoSans-LightItalic.woff2") format("woff2");
+    font-weight: 300;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    src: url("/fonts/noto-sans/NotoSans-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    src: url("/fonts/noto-sans/NotoSans-Italic.woff2") format("woff2");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    src: url("/fonts/noto-sans/NotoSans-Medium.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    src: url("/fonts/noto-sans/NotoSans-MediumItalic.woff2") format("woff2");
+    font-weight: 500;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    src: url("/fonts/noto-sans/NotoSans-SemiBold.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    src: url("/fonts/noto-sans/NotoSans-SemiBoldItalic.woff2") format("woff2");
+    font-weight: 600;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    src: url("/fonts/noto-sans/NotoSans-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    src: url("/fonts/noto-sans/NotoSans-BoldItalic.woff2") format("woff2");
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+}
+
 @layer utilities {
     .font-deepseek-title {
-        font-family: "Inter", system-ui, -apple-system, "system-ui", "Segoe UI",
-            Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Oxygen,
+        font-family: "Noto Sans", "Inter", system-ui, -apple-system, "system-ui",
+            "Segoe UI", Roboto, Ubuntu, Cantarell, "Helvetica Neue", Oxygen,
             "Open Sans", sans-serif;
         font-feature-settings: "cv11", "ss01";
         font-variation-settings: "opsz" auto;
-        font-weight: 400;
+        font-weight: 600;
         letter-spacing: -0.025em;
     }
 
     .font-deepseek-subtitle {
-        font-family: "Inter", system-ui, -apple-system, "system-ui", "Segoe UI",
-            Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Oxygen,
+        font-family: "Noto Sans", "Inter", system-ui, -apple-system, "system-ui",
+            "Segoe UI", Roboto, Ubuntu, Cantarell, "Helvetica Neue", Oxygen,
             "Open Sans", sans-serif;
         font-feature-settings: "cv11", "ss01";
         font-variation-settings: "opsz" auto;
-        font-weight: 300;
+        font-weight: 400;
         letter-spacing: -0.01em;
     }
 
     .font-deepseek-small {
-        font-family: "Inter", system-ui, -apple-system, "system-ui", "Segoe UI",
-            Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Oxygen,
+        font-family: "Noto Sans", "Inter", system-ui, -apple-system, "system-ui",
+            "Segoe UI", Roboto, Ubuntu, Cantarell, "Helvetica Neue", Oxygen,
             "Open Sans", sans-serif;
         font-feature-settings: "cv11", "ss01";
         font-variation-settings: "opsz" auto;
-        font-weight: 200;
+        font-weight: 300;
         letter-spacing: -0.01em;
     }
 }
@@ -226,10 +306,12 @@
         --sidebar-ring: 205 100% 45%;
     }
 
-    /* Configuração da fonte Ubuntu */
+    /* Configuração da fonte principal com Noto Sans */
     body {
-        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
-            Roboto, sans-serif;
+        font-family: "Noto Sans", "Inter", -apple-system, BlinkMacSystemFont,
+            "Segoe UI", Roboto, ui-sans-serif, system-ui, sans-serif,
+            "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+            "Noto Color Emoji";
         font-feature-settings: "cv11", "ss01";
         font-variation-settings: "opsz" auto;
     }
@@ -238,8 +320,10 @@
 /* Adicione estas classes para estilização específica */
 @layer utilities {
     .font-deepseek {
-        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
-            Roboto, sans-serif;
+        font-family: "Noto Sans", "Inter", -apple-system, BlinkMacSystemFont,
+            "Segoe UI", Roboto, ui-sans-serif, system-ui, sans-serif,
+            "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+            "Noto Color Emoji";
         font-feature-settings: "cv11", "ss01";
     }
 
@@ -300,10 +384,18 @@
     background: #3974b8f0;
 }
 
-.bg-login {
-    background-color: #008cd2d2;
+.bg-azulclaro {
+    background-color: #008cd20e;
 }
 
 .bg-user {
     background-color: #008cd234;
+}
+
+.bg-azulcimatec {
+    background-color: #164194;
+}
+
+.bg-header {
+    background-color: #008cd2de;
 }
