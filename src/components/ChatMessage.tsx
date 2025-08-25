@@ -1,11 +1,10 @@
-// components/ChatMessage.tsx
+
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { User, Copy, Download, FileText, Image as ImageIcon, Edit } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Zap, DollarSign, Brain, Sparkles } from 'lucide-react';
 
 interface ChatMessageProps {
   role: 'user' | 'assistant';

@@ -7,6 +7,7 @@ import './ChatInput.css';
 
 import {
   Send,
+  Plus,
   FileText,
   Image as ImageIcon,
   Paperclip,
@@ -35,6 +36,8 @@ interface ChatInputProps {
   onModelChange?: (modelId: string) => void;
   centerMode?: boolean;
   onFocusChange?: (focused: boolean) => void;
+  onNewChat?: () => void;
+  hasMessages?: boolean;
 }
 
 export interface ChatInputHandle {
@@ -51,9 +54,8 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
     isFileLoading,
     uploadedFile,
     onRemoveFile,
-    selectedModel,
-    availableModels = [],
-    onModelChange = () => { },
+    onNewChat,
+    hasMessages = false, // Valor padrão como false
     centerMode = false,
     onFocusChange,
   }, ref) => {
@@ -141,8 +143,8 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
 
     return (
       <div className={cn(
-        "relative w-full font-deepseek", // Adicione font-inter e w-full aqui
-        centerMode ? "max-w-4xl mx-auto" : "" // Aumente para max-w-4xl
+        "relative w-full font-deepseek",
+        centerMode ? "max-w-4xl mx-auto" : ""
       )}>
         <input
           ref={fileInputRef}
@@ -158,7 +160,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
 
           {uploadedFile && (
             <div className="p-3 border-b border-[#e0e0e0]">
-              <div className="flex items-center gap-2 text-sm font-inter"> {/* Adicione font-inter aqui */}
+              <div className="flex items-center gap-2 text-sm font-inter">
                 {getFileIcon(uploadedFile)}
                 <span className="flex-1 truncate">{uploadedFile.name}</span>
                 <Button
@@ -173,10 +175,8 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
             </div>
           )}
 
-          {/* Container principal */}
           <div className={cn("flex flex-col", centerMode ? "p-3" : "p-3")}>
 
-            {/* Área do textarea */}
             <div className="relative w-full mb-3">
               <Textarea
                 ref={textareaRef}
@@ -187,7 +187,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
                 onBlur={handleBlur}
                 placeholder="Digite sua mensagem..."
                 className={cn(
-                  "resize-none border-0 focus-visible:ring-0 bg-transparent px-3 overflow-y-auto w-full rounded-xl font-inter", // Adicione font-inter aqui
+                  "resize-none border-0 focus-visible:ring-0 bg-transparent px-3 overflow-y-auto w-full rounded-xl font-inter",
                   centerMode ? "min-h-[64px] max-h-40 py-4 text-base" : "min-h-[48px] max-h-32 py-3",
                   showScroll ? "pr-6" : "pr-3"
                 )}
@@ -198,77 +198,93 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
                 }}
               />
 
-              {/* Indicador visual de scroll */}
               {showScroll && (
-                <div className="absolute right-2 bottom-2 text-xs text-muted-foreground opacity-70 font-inter"> {/* Adicione font-inter aqui */}
+                <div className="absolute right-2 bottom-2 text-xs text-muted-foreground opacity-70 font-inter">
                   ↕
                 </div>
               )}
             </div>
 
-            {/* Botões */}
-            <div className="flex items-center justify-end gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={isLoading || isFileLoading}
-                onClick={() => handleFileSelect('.pdf')}
-                className="h-8 w-8 p-0 rounded-md hover:bg-[#e8e8e8] text-[#666666] hover:text-foreground font-inter" // Adicione font-inter aqui
-                title="Anexar PDF"
-              >
-                <FileText className="h-4 w-4" />
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={isLoading || isFileLoading}
-                onClick={() => handleFileSelect('image/*')}
-                className="h-8 w-8 p-0 rounded-md hover:bg-[#e8e8e8] text-[#666666] hover:text-foreground font-inter" // Adicione font-inter aqui
-                title="Anexar Imagem"
-              >
-                <ImageIcon className="h-4 w-4" />
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={isLoading || isFileLoading}
-                onClick={() => handleFileSelect('*/*')}
-                className="h-8 w-8 p-0 rounded-md hover:bg-[#e8e8e8] text-[#666666] hover:text-foreground font-inter" // Adicione font-inter aqui
-                title="Anexar Arquivo"
-              >
-                <Paperclip className="h-4 w-4" />
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={isLoading || isFileLoading}
-                className="h-8 w-8 p-0 rounded-md hover:bg-[#e8e8e8] text-[#666666] hover:text-foreground font-inter" // Adicione font-inter aqui
-                title="Gravar áudio"
-              >
-                <Mic className="h-4 w-4" />
-              </Button>
-
-              <Button
-                onClick={() => {
-                  if (hasInput && !isLoading) {
-                    onSend();
-                    setHasInput(false);
-                  }
-                }}
-                disabled={!hasInput || isLoading}
-                size="sm"
-                className={cn(
-                  "h-8 w-8 p-0 rounded-xl transition-colors duration-200 font-inter", // Adicione font-inter aqui
-                  !hasInput || isLoading
-                    ? "opacity-50 cursor-not-allowed bg-[#e8e8e8] hover:bg-[#e8e8e8] text-[#999999]"
-                    : "bg-[#40414f] hover:bg-[#2d2e3a] text-white"
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                {hasMessages && onNewChat && (
+                  <Button
+                    onClick={onNewChat}
+                    variant="ghost"
+                    size="sm"
+                    className="flex items-center gap-2 h-9 px-4 rounded-full bg-azulcimatec text-white border hover:bg-[#164194] hover:text-white font-deepseek-small"
+                    disabled={isLoading}
+                    title="Novo Chat"
+                  >
+                    <Plus className="h-4 w-4" />
+                    {isLoading ? "Criando..." : "Novo chat"}
+                  </Button>
                 )}
-              >
-                <Send className="h-4 w-4" />
-              </Button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={isLoading || isFileLoading}
+                  onClick={() => handleFileSelect('.pdf')}
+                  className="h-8 w-8 p-0 rounded-md hover:bg-[#e8e8e8] text-[#666666] hover:text-foreground font-inter"
+                  title="Anexar PDF"
+                >
+                  <FileText className="h-4 w-4" />
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={isLoading || isFileLoading}
+                  onClick={() => handleFileSelect('image/*')}
+                  className="h-8 w-8 p-0 rounded-md hover:bg-[#e8e8e8] text-[#666666] hover:text-foreground font-inter"
+                  title="Anexar Imagem"
+                >
+                  <ImageIcon className="h-4 w-4" />
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={isLoading || isFileLoading}
+                  onClick={() => handleFileSelect('*/*')}
+                  className="h-8 w-8 p-0 rounded-md hover:bg-[#e8e8e8] text-[#666666] hover:text-foreground font-inter"
+                  title="Anexar Arquivo"
+                >
+                  <Paperclip className="h-4 w-4" />
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={isLoading || isFileLoading}
+                  className="h-8 w-8 p-0 rounded-md hover:bg-[#e8e8e8] text-[#666666] hover:text-foreground font-inter"
+                  title="Gravar áudio"
+                >
+                  <Mic className="h-4 w-4" />
+                </Button>
+
+                <Button
+                  onClick={() => {
+                    if (hasInput && !isLoading) {
+                      onSend();
+                      setHasInput(false);
+                    }
+                  }}
+                  disabled={!hasInput || isLoading}
+                  size="sm"
+                  className={cn(
+                    "h-8 w-8 p-0 rounded-xl transition-colors duration-200 font-inter",
+                    !hasInput || isLoading
+                      ? "opacity-50 cursor-not-allowed bg-[#e8e8e8] hover:bg-[#e8e8e8] text-[#999999]"
+                      : "bg-[#40414f] hover:bg-[#2d2e3a] text-white"
+                  )}
+                >
+                  <Send className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </div>
         </Card>

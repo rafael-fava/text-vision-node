@@ -1,4 +1,3 @@
-/* Garantir que o textarea ocupe todo o espaço */
 .textarea-container {
     width: 100%;
     min-width: 0;
@@ -9,7 +8,6 @@
     box-sizing: border-box;
 }
 
-/* Estilo para os botões alinhados à direita */
 .buttons-container {
     display: flex;
     justify-content: flex-end;
