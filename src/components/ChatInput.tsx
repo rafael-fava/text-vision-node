@@ -55,13 +55,15 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
     uploadedFile,
     onRemoveFile,
     onNewChat,
-    hasMessages = false, // Valor padrão como false
+    hasMessages = false,
     centerMode = false,
     onFocusChange,
   }, ref) => {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
-    const [hasInput, setHasInput] = useState(false);
+
+    // Remove o estado hasInput e use value diretamente
+    const hasInput = value.trim().length > 0;
 
     useImperativeHandle(ref, () => ({
       resetHeight: () => {
@@ -90,7 +92,6 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
     const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       const inputValue = e.target.value;
       onChange(inputValue);
-      setHasInput(inputValue.trim().length > 0);
 
       const textarea = e.target;
       textarea.style.height = 'auto';
@@ -102,7 +103,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
     const handleKeyPress = (e: React.KeyboardEvent) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        if (value.trim() && !isLoading && hasInput) {
+        if (hasInput && !isLoading) {
           onSend();
         }
       }
@@ -139,6 +140,12 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
         return <ImageIcon className="h-4 w-4 text-green-500" />;
       }
       return <Paperclip className="h-4 w-4 text-blue-500" />;
+    };
+
+    const handleSend = () => {
+      if (hasInput && !isLoading) {
+        onSend();
+      }
     };
 
     return (
@@ -267,12 +274,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
                 </Button>
 
                 <Button
-                  onClick={() => {
-                    if (hasInput && !isLoading) {
-                      onSend();
-                      setHasInput(false);
-                    }
-                  }}
+                  onClick={handleSend}
                   disabled={!hasInput || isLoading}
                   size="sm"
                   className={cn(
