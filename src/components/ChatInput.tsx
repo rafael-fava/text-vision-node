@@ -42,6 +42,7 @@ interface ChatInputProps {
 
 export interface ChatInputHandle {
   resetHeight: () => void;
+  focus: () => void;
 }
 
 export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
@@ -61,47 +62,68 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
   }, ref) => {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const [isComposing, setIsComposing] = useState(false);
+    const [baseHeight, setBaseHeight] = useState(centerMode ? 56 : 40);
 
-    // Remove o estado hasInput e use value diretamente
     const hasInput = value.trim().length > 0;
 
     useImperativeHandle(ref, () => ({
       resetHeight: () => {
         if (textareaRef.current) {
           textareaRef.current.style.height = 'auto';
-          textareaRef.current.style.height = centerMode ? '64px' : '48px';
+          textareaRef.current.style.height = `${baseHeight}px`;
         }
+      },
+      focus: () => {
+        textareaRef.current?.focus();
       }
     }));
 
-    const [showScroll, setShowScroll] = useState(false);
+    // Definir altura base baseada no modo
+    useEffect(() => {
+      setBaseHeight(centerMode ? 56 : 40);
+      adjustTextareaHeight();
+    }, [centerMode]);
 
-    const checkScrollNeeded = () => {
+    // Função para ajustar a altura automaticamente
+    const adjustTextareaHeight = () => {
       if (textareaRef.current) {
-        const needsScroll = textareaRef.current.scrollHeight > textareaRef.current.clientHeight;
-        setShowScroll(needsScroll);
+        // Reset height to auto to get the correct scrollHeight
+        textareaRef.current.style.height = 'auto';
+
+        // Calculate the new height based on content
+        const maxHeight = 120; // Altura máxima consistente para ambos os modos
+        const newHeight = Math.min(textareaRef.current.scrollHeight, maxHeight);
+
+        // Garantir que a altura nunca seja menor que a base
+        const finalHeight = Math.max(newHeight, baseHeight);
+
+        // Apply the new height
+        textareaRef.current.style.height = `${finalHeight}px`;
       }
     };
 
+    // Ajustar altura quando o valor mudar
     useEffect(() => {
-      checkScrollNeeded();
-      const timeoutId = setTimeout(checkScrollNeeded, 100);
-      return () => clearTimeout(timeoutId);
-    }, [value]);
+      adjustTextareaHeight();
+    }, [value, baseHeight]);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       const inputValue = e.target.value;
       onChange(inputValue);
+    };
 
-      const textarea = e.target;
-      textarea.style.height = 'auto';
-      textarea.style.height = Math.min(textarea.scrollHeight, centerMode ? 150 : 128) + 'px';
+    const handleCompositionStart = () => {
+      setIsComposing(true);
+    };
 
-      setTimeout(() => checkScrollNeeded(), 0);
+    const handleCompositionEnd = () => {
+      setIsComposing(false);
+      adjustTextareaHeight();
     };
 
     const handleKeyPress = (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
+      if (e.key === 'Enter' && !e.shiftKey && !isComposing) {
         e.preventDefault();
         if (hasInput && !isLoading) {
           onSend();
@@ -183,7 +205,6 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
           )}
 
           <div className={cn("flex flex-col", centerMode ? "p-3" : "p-3")}>
-
             <div className="relative w-full mb-3">
               <Textarea
                 ref={textareaRef}
@@ -192,24 +213,20 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
                 onKeyDown={handleKeyPress}
                 onFocus={handleFocus}
                 onBlur={handleBlur}
+                onCompositionStart={handleCompositionStart}
+                onCompositionEnd={handleCompositionEnd}
                 placeholder="Digite sua mensagem..."
                 className={cn(
-                  "resize-none border-0 focus-visible:ring-0 bg-transparent px-3 overflow-y-auto w-full rounded-xl font-inter",
-                  centerMode ? "min-h-[64px] max-h-40 py-4 text-base" : "min-h-[48px] max-h-32 py-3",
-                  showScroll ? "pr-6" : "pr-3"
+                  "resize-none border-0 focus-visible:ring-0 bg-transparent px-3 w-full rounded-xl font-inter transition-all duration-200 ease-in-out",
+                  centerMode ? "py-4 text-base" : "py-3",
+                  "overflow-y-auto scrollbar-thin scrollbar-thumb-rounded-full scrollbar-thumb-gray-300 scrollbar-track-transparent"
                 )}
                 rows={1}
                 style={{
-                  scrollbarWidth: 'thin',
-                  scrollbarColor: 'rgba(0, 0, 0, 0.2) transparent'
+                  minHeight: `${baseHeight}px`,
+                  maxHeight: '120px'
                 }}
               />
-
-              {showScroll && (
-                <div className="absolute right-2 bottom-2 text-xs text-muted-foreground opacity-70 font-inter">
-                  ↕
-                </div>
-              )}
             </div>
 
             <div className="flex items-center justify-between gap-2">
