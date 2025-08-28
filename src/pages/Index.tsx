@@ -51,14 +51,12 @@ const Index = () => {
   const chatInputRef = useRef<ChatInputHandle>(null);
   const modelSelectorRef = useRef<HTMLDivElement>(null);
 
-
-  // Função para retornar o ícone baseado no modelo específico
   const getModelIcon = (modelName: string) => {
     if (modelName === 'gpt-4o-mini') {
       return <Zap className="h-4 w-4 text-yellow-500" />;
     } else if (modelName === 'gpt-4.1-mini') {
       return <DollarSign className="h-4 w-4 text-purple-500" />;
-    } else if (modelName === 'gpt-4.1') { // Substitua pelo nome real do seu terceiro modelo
+    } else if (modelName === 'gpt-4.1') {
       return <Brain className="h-4 w-4 text-blue-500" />;
     }
     return <Sparkles className="h-4 w-4 text-primary" />;
@@ -245,7 +243,7 @@ const Index = () => {
     }
   };
 
-  // Na sua página principal, atualize o handleSendMessage:
+
   const handleSendMessage = async () => {
     if (!inputValue.trim()) {
       toast({
@@ -290,7 +288,6 @@ const Index = () => {
         setCurrentChatId(response.id_chat);
       }
 
-      // Resetar a altura do input após o envio ser completado
       setTimeout(() => {
         if (chatInputRef.current) {
           chatInputRef.current.resetHeight();
@@ -309,16 +306,14 @@ const Index = () => {
     }
   };
 
-  // Na sua página principal, adicione este useEffect:
+
   useEffect(() => {
-    // Resetar altura do input quando o modo mudar
     if (chatInputRef.current) {
       setTimeout(() => {
         chatInputRef.current?.resetHeight();
       }, 100);
     }
-  }, [messages.length]); // Isso detecta quando mudamos de centerMode para bottom mode
-
+  }, [messages.length]);
 
   const handleRemoveFile = () => {
     setUploadedFile(null);

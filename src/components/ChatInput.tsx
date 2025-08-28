@@ -1,4 +1,3 @@
-// components/ChatInput.tsx
 import React, { forwardRef, useImperativeHandle, useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -79,31 +78,24 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
       }
     }));
 
-    // Definir altura base baseada no modo
     useEffect(() => {
       setBaseHeight(centerMode ? 56 : 40);
       adjustTextareaHeight();
     }, [centerMode]);
 
-    // Função para ajustar a altura automaticamente
     const adjustTextareaHeight = () => {
       if (textareaRef.current) {
-        // Reset height to auto to get the correct scrollHeight
         textareaRef.current.style.height = 'auto';
 
-        // Calculate the new height based on content
-        const maxHeight = 120; // Altura máxima consistente para ambos os modos
+        const maxHeight = 120;
         const newHeight = Math.min(textareaRef.current.scrollHeight, maxHeight);
 
-        // Garantir que a altura nunca seja menor que a base
         const finalHeight = Math.max(newHeight, baseHeight);
 
-        // Apply the new height
         textareaRef.current.style.height = `${finalHeight}px`;
       }
     };
 
-    // Ajustar altura quando o valor mudar
     useEffect(() => {
       adjustTextareaHeight();
     }, [value, baseHeight]);
